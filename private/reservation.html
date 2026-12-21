@@ -3,28 +3,28 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script type="module" src="../JS/navbar.js" async></script>
         <title>Le mie prenotazioni</title>
         <link href="../style/new_style.css" rel="stylesheet">
-        <script type="module" src="../JS/navbar.js" defer></script>
         <script type="module" src="../JS/reservation.js" defer></script>
         <script src="https://kit.fontawesome.com/f6a32bf7bc.js" crossorigin="anonymous"></script>
     </head>
     <body class="prenotazioni-page">
         <nav class="navbar" aria-label="Navigazione principale">
-            <ul>
+            <ul id="nav-links">
                 <li><a href="/public/new_index.html">Home</a></li>
                 <li><a href="/public/new_explore.html">Esplora</a></li>
-                <li><span class="unavailable-link">Chi siamo</span></li>
-                <li id="profile"><a href="/private/new_profile.html" aria-label="Area personale"><i class="fas fa-user" aria-hidden="true"></i></a></li>
+                <li><a href="/public/new_aboutus.html">Chi siamo</a></li>
             </ul>
-            <div id="icon-sub-menu" class="hidden">
+            <button type="button" id="profile" aria-label="Menu profilo" aria-controls="icon-sub-menu" aria-expanded="false"><i class="fas fa-user" aria-hidden="true"></i></button>
+            <div id="icon-sub-menu" hidden>
                 <nav class="nav-icon-sub-menu" aria-label="Menu account">
                     <ul>
                         <li id="sub-menu-login"><a class="sub-menu-entry" href="/public/new_login.html"><span>Log in</span></a></li>
                         <li id="sub-menu-signin"><a class="sub-menu-entry" href="/public/new_signin.html"><span>Sign in</span></a></li>
                         <li id="sub-menu-profile" hidden><a class="sub-menu-entry" href="/private/new_profile.html"><span>Profilo</span></a></li>
                         <li id="sub-menu-prenotation" hidden><a class="sub-menu-entry" href="/private/reservation.html" aria-current="page"><span>Prenotazioni</span></a></li>
-                        <li id="sub-menu-exit" hidden><a class="sub-menu-entry" id="submenu-exit-button"><span>Esci</span></a></li>
+                        <li id="sub-menu-exit" hidden><button type="button" class="sub-menu-entry" id="submenu-exit-button"><span>Esci</span></button></li>
                     </ul>
                 </nav>
             </div>
@@ -92,6 +92,11 @@
                     <button class="button-3" id="submit-cancellation" type="submit">Cancella</button>
                 </p>
             </dialog>
+            <dialog id="reservation-notes-dialog" aria-labelledby="reservation-notes-title" aria-describedby="reservation-notes-text">
+                <h2 id="reservation-notes-title">Note della prenotazione</h2>
+                <p id="reservation-notes-text"></p>
+                <button class="button-3" id="close-reservation-notes" type="button">Chiudi</button>
+            </dialog>
         </main>
 
         <footer>
@@ -109,9 +114,10 @@
             <div id="footer-useful-links">
                 <p id="footer-phone-num"><i class="fas fa-phone-alt"></i>:+(39) 123-4567-890. </p>
                 <p>
-                    <span class="unavailable-link">Scopri chi siamo</span>
+                    <a href="/public/new_aboutus.html">Scopri chi siamo</a>
                     <span class="unavailable-link">Terms of service</span>
-                    <a href="/public/new_login.html">log in</a>
+                    <a id="footer-login-link" href="/public/new_login.html" hidden>Log in</a>
+                    <button id="footer-logout-button" type="button" hidden>Esci</button>
                 </p>
             </div>
         </footer>

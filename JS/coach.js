@@ -13,6 +13,9 @@ const bookingNotes = document.getElementById("booking-notes");
 const bookOptionButton = document.getElementById("button-booking-options");
 const reviewSummary = document.getElementById("review-summary");
 const reviewCarosel = document.getElementById("review-carosel");
+const coachDiv = document.getElementById("coach-card-div");
+const coachCardFront = document.getElementById("coach-card-front");
+const coachCardBack = document.getElementById("coach-card-back");
 
 // Stato condiviso tra caricamento delle disponibilità e selezione dello slot.
 let date2 = getLastMon();
@@ -95,6 +98,11 @@ async function loadCoach() {
         coachEmail.textContent = coach.email;
         const coachRegion = document.getElementById("coach-region");
         coachRegion.textContent = coach.region;
+
+        const coachQr = document.getElementById("coach-qr");
+        coachQr.alt = `QR code per la pagina di ${coach.name} ${coach.last_name}`;
+        coachQr.src = `/public/qrcodes/coach-${coach.id}.svg`;
+        document.getElementById("coach-qr-container").hidden = false;
     } catch (error) {
         console.error("Errore:", error);
     }
@@ -426,7 +434,7 @@ async function bookAppointment() {
             return;
         }
         if (res.status === 401) {
-            window.location.replace("/public/login.html");
+            window.location.replace("/public/new_login.html");
             return;
         }
         if (res.status === 409) {
@@ -514,4 +522,12 @@ bookingDiv.addEventListener("click", event => {
         event.clientY < rect.top || event.clientY > rect.bottom) {
         bookingDiv.close();
     }
+});
+
+document.querySelectorAll(".flip-coach-card-button").forEach(button => {
+    button.addEventListener("click", () => {
+        const flipped = coachDiv.classList.toggle("coach-card-div-flipped");
+        coachCardFront.inert = flipped;
+        coachCardBack.inert = !flipped;
+    });
 });

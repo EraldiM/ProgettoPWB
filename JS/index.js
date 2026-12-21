@@ -125,7 +125,7 @@ const mapCoachObserver = new IntersectionObserver((entries) =>{
     rootMargin: "0px 0px 0px 0px"
 });
 
-// This function handles clicks on states and is provided by countrymap.js.
+// This function handles clicks on states and is provided by countrymap.formatted.js.
 simplemaps_countrymap.hooks.preclick_state = async function (id, event) {
     const region = simplemaps_countrymap_mapdata.state_specific[id]?.name;
     if (!region) return;

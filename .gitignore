@@ -1,5 +1,9 @@
-.git/
-db/
 node_modules/
-image_db.txt
-coach.txt
+.env
+.env.*
+!.env.example
+/backup-footer/
+/imgs/icons/
+/public/qrcodes/
+/db/*
+!/db/migrations/

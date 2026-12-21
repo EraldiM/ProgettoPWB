@@ -2,22 +2,43 @@ const express = require("express");
 const mysql = require("mysql2");
 const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
+const QRCode = require("qrcode");
+
+const envPath = require("node:path").join(__dirname, ".env");
+if (require("node:fs").existsSync(envPath)) process.loadEnvFile(envPath);
 
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
 const port = 3000;
 
-const JWT_SECRET = "0123456789";
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) throw new Error("Configura JWT_SECRET nel file .env");
 
 // connecting to the DB
 const pool = mysql.createPool({
-    host: "localhost",
-    user: "eraldi",
-    password: "1234",
-    database: "mio_db",
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
     waitForConnections: true,
     queueLimit: 0,
+});
+
+app.get("/public/qrcodes/coach-:id.svg", async (req, res) => {
+    const { id } = req.params;
+    if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
+        return res.sendStatus(400);
+    }
+
+    const baseUrl = process.env.PUBLIC_URL || `${req.protocol}://${req.get("host")}`;
+    const url = new URL("/public/new_coach.html", baseUrl);
+    url.searchParams.set("coach_id", id);
+    const svg = await QRCode.toString(url.href, {
+        type: "svg",
+        color: { dark: "#000000ff", light: "#00000000" }
+    });
+    res.type("svg").send(svg);
 });
 
 // adding the authentication
@@ -229,7 +250,7 @@ app.get("/api/profile", async (req, res)=>{
     const token = req.cookies.token;
 
     if(!token){
-        return res.redirect(302, "/public/index.html");
+        return res.redirect(302, "/public/new_index.html");
     }
 
     try {
@@ -827,6 +848,7 @@ app.get("/api/get-past-and-future-reservation", authenticateToken, async (req, r
             DATE_FORMAT(b.start_at, '%Y-%m-%dT%H:%i:%s') AS start_at,
             DATE_FORMAT(b.end_at, '%Y-%m-%dT%H:%i:%s') AS end_at,
             b.status,
+            b.notes,
             DATE_FORMAT(b.start_at, '%Y-%m-%d %H:%i:%s') AS cursor_start_at,
             c.name AS coach_name,
             c.last_name AS coach_last_name
@@ -843,6 +865,7 @@ app.get("/api/get-past-and-future-reservation", authenticateToken, async (req, r
             DATE_FORMAT(b.start_at, '%Y-%m-%dT%H:%i:%s') AS start_at,
             DATE_FORMAT(b.end_at, '%Y-%m-%dT%H:%i:%s') AS end_at,
             b.status,
+            b.notes,
             DATE_FORMAT(b.start_at, '%Y-%m-%d %H:%i:%s') AS cursor_start_at,
             c.name AS coach_name,
             c.last_name AS coach_last_name,
@@ -886,6 +909,7 @@ app.get("/api/get-more-future-reservation", authenticateToken, async (req, res) 
             DATE_FORMAT(b.start_at, '%Y-%m-%dT%H:%i:%s') AS start_at,
             DATE_FORMAT(b.end_at, '%Y-%m-%dT%H:%i:%s') AS end_at,
             b.status,
+            b.notes,
             DATE_FORMAT(b.start_at, '%Y-%m-%d %H:%i:%s') AS cursor_start_at,
             c.name AS coach_name,
             c.last_name AS coach_last_name
@@ -926,6 +950,7 @@ app.get("/api/get-more-past-reservation", authenticateToken, async (req, res) =>
             DATE_FORMAT(b.start_at, '%Y-%m-%dT%H:%i:%s') AS start_at,
             DATE_FORMAT(b.end_at, '%Y-%m-%dT%H:%i:%s') AS end_at,
             b.status,
+            b.notes,
             DATE_FORMAT(b.start_at, '%Y-%m-%d %H:%i:%s') AS cursor_start_at,
             c.name AS coach_name,
             c.last_name AS coach_last_name,

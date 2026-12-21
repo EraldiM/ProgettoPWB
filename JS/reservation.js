@@ -8,6 +8,8 @@ const prd = document.getElementById("past-reservation-div");
 const pastSentinel = document.getElementById("past-sentinel");
 const reviewDialog = document.getElementById("review-dialog");
 const cancellationDialog = document.getElementById("cancellation-dialog");
+const notesDialog = document.getElementById("reservation-notes-dialog");
+const notesText = document.getElementById("reservation-notes-text");
 const closeCancellation = document.getElementById("close-cancellation");
 const submitCancellation = document.getElementById("submit-cancellation");
 const stars = document.querySelectorAll(".star")
@@ -25,6 +27,28 @@ let selectedReviewBtn = null;
 let selectedCancellationButton = null;
 let selectedReservationStatus = null;
 let ratingSelected = 0;
+
+function appendNotesButton(container, notes){
+    const note = typeof notes === "string" ? notes.trim() : "";
+    if (!note) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.classList.add("reservation-notes-button");
+    button.setAttribute("aria-label", "Visualizza le note della prenotazione");
+
+    const icon = document.createElement("i");
+    icon.classList.add("fas", "fa-info");
+    icon.setAttribute("aria-hidden", "true");
+    button.appendChild(icon);
+
+    button.addEventListener("click", () => {
+        notesText.textContent = note;
+        notesDialog.showModal();
+    });
+
+    container.appendChild(button);
+}
 
 async function renderFutureReservation(reservation){
 
@@ -51,6 +75,7 @@ async function renderFutureReservation(reservation){
 
 
     reservationStatusP.appendChild(reservationStatus);
+    appendNotesButton(reservationStatusP, reservation.notes);
     if (reservation.status != 'cancelled'){
 
         let trashIcon = document.createElement("i");
@@ -90,6 +115,7 @@ function renderPastReservation(reservation){
     let reservationStatus = document.createElement("p");
     reservationStatus.classList.add("reservation-status");
     reservationStatus.textContent = reservation.status;
+    appendNotesButton(reservationStatus, reservation.notes);
 
     if (reservation.status === "completed" && reservation.reviewed_booking_id === null){
         let reviewBtn = document.createElement("button");
@@ -326,6 +352,14 @@ cancellationDialog.addEventListener("click", (event) => {
 
 closeCancellation.addEventListener("click", ()=>{
     cancellationDialog.close();
+});
+
+document.getElementById("close-reservation-notes").addEventListener("click", () => {
+    notesDialog.close();
+});
+
+notesDialog.addEventListener("click", (event) => {
+    if (event.target === notesDialog) notesDialog.close();
 });
 
 stars.forEach((star,index) =>{

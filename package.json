@@ -2,9 +2,9 @@
   "name": "esame",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "new_app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node new_app.js"
   },
   "repository": {
     "type": "git",
@@ -17,10 +17,13 @@
   },
   "homepage": "https://github.com/EraldiM/ProgettoPWB#readme",
   "dependencies": {
-    "connect-livereload": "^0.6.1",
     "cookie-parser": "^1.4.7",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.23.2"
+    "mysql2": "^3.23.2",
+    "qrcode": "^1.5.4"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

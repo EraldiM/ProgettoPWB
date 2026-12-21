@@ -1,59 +1,80 @@
-import { sleep } from "./utils.js";
-const d = document;
+// Avvia la richiesta subito, anche se il browser sta ancora leggendo la pagina.
+const authentication = checkAuthentication();
 
-window.addEventListener("load", async ()=>{
+async function checkAuthentication() {
     try {
-        const res = await fetch("/api/me");
+        const response = await fetch("/api/me");
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        return data.authenticated;
+    } catch (error) {
+        console.error("Verifica della sessione fallita", error);
+        return false;
+    }
+}
+
+async function logout(){
+    try {
+        const res = await fetch("/api/logout", {method: "POST"});
+        if (!res.ok) return;
 
         const data = await res.json();
-        if (data.authenticated){
-            d.getElementById("sub-menu-login").hidden = true;
-            d.getElementById("sub-menu-signin").hidden = true;
-            d.getElementById("sub-menu-profile").hidden = false;
-            d.getElementById("sub-menu-prenotation").hidden = false;
-            d.getElementById("sub-menu-exit").hidden = false;
-        }
-        
+        if (data.success) window.location.reload();
     } catch (error) {
         console.log("Error:", error);
     }
-});
+}
 
-// Makes the sub-menu of the profile icon appear if we hover the profile icon.
-document.getElementById("profile").addEventListener("mouseenter", ()=>{
-    document.getElementById("icon-sub-menu").classList.remove("hidden");
-});
+function initProfileMenu() {
+    const button = document.getElementById("profile");
+    const menu = document.getElementById("icon-sub-menu");
 
-// this function makes the submenu that pops us after we enter the icon with the mouse disappear after 2 sec we left it.
-// If we come back in 2 secons, the menu keeps showing.
-document.getElementById("icon-sub-menu").addEventListener("mouseleave", async (event)=>{
-    await sleep(1500); 
-    if (!event.target.matches(':hover')){
-        document.getElementById("icon-sub-menu").classList.add("hidden");
+    function setOpen(open) {
+        menu.hidden = !open;
+        button.setAttribute("aria-expanded", String(open));
     }
-});
 
-document.getElementById("submenu-exit-button").addEventListener("click", async ()=>{
-    try {
-        const res = await fetch("/api/logout", {
-                method: "POST"
-            });
-
-        const data = await res.json();
-        console.log(data);
-        if (data.success){
-            window.location.reload();
-            return;
+    function closeOutside(event) {
+        if (!menu.hidden && !button.contains(event.target) && !menu.contains(event.target)) {
+            setOpen(false);
         }
-    } catch (error) {
-        console.log("Error:", error);
-    }      
-});
+    }
 
-document.querySelectorAll(".navbar > ul > li > a[href]").forEach((link) => {
-  const paginaDelLink = new URL(link.href).pathname;
+    button.addEventListener("click", () => setOpen(menu.hidden));
+    document.addEventListener("click", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !menu.hidden) {
+            setOpen(false);
+            button.focus();
+        }
+    });
+}
 
-  if (paginaDelLink === window.location.pathname) {
-    link.setAttribute("aria-current", "page");
-  }
-});
+async function initAccount() {
+    initProfileMenu();
+    for (const link of document.querySelectorAll(".navbar a[href]")) {
+        if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
+    }
+
+    document.getElementById("submenu-exit-button").addEventListener("click", logout);
+    const footerLogout = document.getElementById("footer-logout-button");
+    footerLogout?.addEventListener("click", logout);
+
+    const authenticated = await authentication;
+    const footerLogin = document.getElementById("footer-login-link");
+    if (footerLogin) footerLogin.hidden = authenticated;
+    if (footerLogout) footerLogout.hidden = !authenticated;
+
+    document.getElementById("sub-menu-login").hidden = authenticated;
+    document.getElementById("sub-menu-signin").hidden = authenticated;
+    document.getElementById("sub-menu-profile").hidden = !authenticated;
+    document.getElementById("sub-menu-prenotation").hidden = !authenticated;
+    document.getElementById("sub-menu-exit").hidden = !authenticated;
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAccount, { once: true });
+} else {
+    initAccount();
+}
