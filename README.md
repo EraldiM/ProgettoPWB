@@ -24,12 +24,12 @@ No framework were allowed.
 1. Install Node.js 22 or later and run `npm ci`.
 2. Copy `.env.example` to `.env`. Set the MariaDB connection details and a private, randomly generated `JWT_SECRET`.
 3. Use an existing project database. The repository includes incremental migrations in `db/migrations/`, but no full database dump. Apply only migrations that are missing.
-4. Run `npm start` and open [the home page](http://localhost:3000/public/new_index.html).
+4. Run `npm start` and open [the home page](http://localhost:3000/public/index.html).
 
 Coach QR codes are generated on demand. Set `PUBLIC_URL` to the server origin reachable by the scanning device if it differs from the request origin.
 
 ## Project structure
 
-- `new_app.js` starts the Express server and defines the API.
+- `app.js` starts the Express server and defines the API.
 - `public/` contains public pages and `private/` contains the profile and reservations pages.
-- `JS/`, `style/new_style.css` and `imgs/` contain the client scripts, styles and images.
+- `JS/`, `style/style.css` and `imgs/` contain the client scripts, styles and images.

@@ -22,7 +22,7 @@ document.getElementById("login-button").addEventListener("click", async function
         const data = await res.json();
 
         if (data.success == true){
-            window.location.replace("/private/new_profile.html");
+            window.location.replace("/private/profile.html");
             return;
         }else{
         textError.textContent = data.error;

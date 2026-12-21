@@ -23,7 +23,7 @@ function createCoachCard(fullName, disciplines, id, region){
     });
     let coach_container_a = document.createElement("a");
     coach_container_a.classList.add("coach-card-anchor");
-    coach_container_a.href = `/public/new_coach.html?${param}`;
+    coach_container_a.href = `/public/coach.html?${param}`;
     let coach_container = document.createElement("div");
     name_last_name.textContent = fullName;
     coach_container.classList.add("coach-card");

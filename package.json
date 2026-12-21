@@ -2,9 +2,9 @@
   "name": "esame",
   "version": "1.0.0",
   "description": "",
-  "main": "new_app.js",
+  "main": "app.js",
   "scripts": {
-    "start": "node new_app.js"
+    "start": "node app.js"
   },
   "repository": {
     "type": "git",

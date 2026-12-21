@@ -15,7 +15,7 @@ function addCoachCardToMapDiv(name, disciplines, id, parentDiv){
     let anchor = document.createElement("a");
     let param = new URLSearchParams({coach_id: id})
     console.log(id);
-    anchor.href = `/public/new_coach.html?${param}`;
+    anchor.href = `/public/coach.html?${param}`;
     let span_a = document.createElement("span");
     anchor.appendChild(span_a);
     span_a.textContent = name;

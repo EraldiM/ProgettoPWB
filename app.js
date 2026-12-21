@@ -32,7 +32,7 @@ app.get("/public/qrcodes/coach-:id.svg", async (req, res) => {
     }
 
     const baseUrl = process.env.PUBLIC_URL || `${req.protocol}://${req.get("host")}`;
-    const url = new URL("/public/new_coach.html", baseUrl);
+    const url = new URL("/public/coach.html", baseUrl);
     url.searchParams.set("coach_id", id);
     const svg = await QRCode.toString(url.href, {
         type: "svg",
@@ -49,7 +49,7 @@ function unauthenticateToken(req, res){
     if (req.path.startsWith("/api/")){
         return res.status(401).json({error: "Sessione scaduta"});
     }
-    return res.redirect(302, "/public/new_login.html");
+    return res.redirect(302, "/public/login.html");
 }
 
 function authenticateToken(req, res, next){
@@ -95,18 +95,23 @@ function redirectIfAuthenticated(req, res, next){
     try {
         jwt.verify(token, JWT_SECRET);
 
-        return res.redirect("/private/new_profile.html");
+        return res.redirect("/private/profile.html");
     } catch (error) {
         res.clearCookie("token");
         return next();
     }
 }
 
+// Mantiene validi i link salvati e i QR già condivisi, inclusi i parametri.
+app.get(/^\/(?:public\/new_(?:index|aboutus|coach|explore|login|signin)|private\/new_profile)\.html$/, (req, res) => {
+    res.redirect(301, req.originalUrl.replace("/new_", "/"));
+});
+
 app.use('/JS', express.static(__dirname + "/JS"));
 app.use('/style', express.static(__dirname + "/style"));
 app.use('/imgs', express.static(__dirname + "/imgs"));
-app.get("/public/new_login.html", redirectIfAuthenticated,(req,res) => {res.sendFile(__dirname + "/public/new_login.html")});
-app.get("/public/new_signin.html", redirectIfAuthenticated,(req,res) => {res.sendFile(__dirname + "/public/new_signin.html")});
+app.get("/public/login.html", redirectIfAuthenticated,(req,res) => {res.sendFile(__dirname + "/public/login.html")});
+app.get("/public/signin.html", redirectIfAuthenticated,(req,res) => {res.sendFile(__dirname + "/public/signin.html")});
 app.use('/public', express.static(__dirname + "/public"));
 app.use('/private', authenticateToken, express.static(__dirname + "/private"));
 
@@ -250,7 +255,7 @@ app.get("/api/profile", async (req, res)=>{
     const token = req.cookies.token;
 
     if(!token){
-        return res.redirect(302, "/public/new_index.html");
+        return res.redirect(302, "/public/index.html");
     }
 
     try {
@@ -1040,5 +1045,5 @@ app.use((req, res) => { res.status(404).sendFile(__dirname + '/public/404.html')
 
 
 app.listen(port, () => {
-    console.log(`Server in ascolto su http://localhost:${port}/public/new_index.html`);
+    console.log(`Server in ascolto su http://localhost:${port}/public/index.html`);
 });

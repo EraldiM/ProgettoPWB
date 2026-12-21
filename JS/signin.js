@@ -234,7 +234,7 @@ signinForm.addEventListener("submit", async function(event){
         }
         
         if (data.success){
-            window.location.replace("/private/new_profile.html");
+            window.location.replace("/private/profile.html");
             return;
         }
 

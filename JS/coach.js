@@ -434,7 +434,7 @@ async function bookAppointment() {
             return;
         }
         if (res.status === 401) {
-            window.location.replace("/public/new_login.html");
+            window.location.replace("/public/login.html");
             return;
         }
         if (res.status === 409) {
