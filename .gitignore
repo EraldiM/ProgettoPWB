@@ -1,0 +1,5 @@
+.git/
+db/
+node_modules/
+image_db.txt
+coach.txt
