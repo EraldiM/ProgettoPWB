@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,11 @@
     </head>
     <body>
         <nav class="navbar" aria-label="Navigazione principale">
+            <button type="button" id="menu-button" aria-label="Menu principale" aria-controls="nav-links" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
             <ul id="nav-links">
                 <li><a href="/public/index.html">Home</a></li>
                 <li><a href="/public/explore.html">Esplora</a></li>
@@ -29,7 +34,7 @@
                 </nav> 
             </div>
         </nav>  
-        <div id="signin-div">
+        <main id="signin-div">
             <form id="form-signin" novalidate>
                 <div id="signin-form">
                     <h1>Registrati</h1>
@@ -37,7 +42,9 @@
                         <div id="signin-username-div">
                             <label for="username-form">Nome utente:</label>
                             <input type="text" name="username" id="username-form" placeholder="Nome utente" aria-describedby="signin-username-verify" required>
-                            <span id="username-info-span"><i class="fas fa-info"></i></span>
+                            <button type="button" class="signin-info-button" aria-label="Requisiti per il nome utente" aria-controls="user-name-rule-div" aria-expanded="false">
+                                <i class="fas fa-info" aria-hidden="true"></i>
+                            </button>
                             <p class="signin-p-verify" id="signin-username-verify" aria-live="polite"></p>
                         </div> 
                         <div id="signin-name-div">
@@ -70,7 +77,9 @@
                         <div id="signin-password-div">
                             <label for="password-form">Password:</label>
                             <input type="password" name="password" id="password-form" placeholder="Password" aria-describedby="sigin-password-verify" required>
-                            <span id="password-info-span"><i class="fas fa-info"></i></span>
+                            <button type="button" class="signin-info-button" aria-label="Requisiti per la password" aria-controls="password-rule-div" aria-expanded="false">
+                                <i class="fas fa-info" aria-hidden="true"></i>
+                            </button>
                             <p class="signin-p-verify" id="sigin-password-verify" aria-live="polite"></p>
                         </div>
                         <div id="signin-confirm-password-div">
@@ -95,7 +104,7 @@
                     </ul>
                 </div>
                 <div id="password-rule-div" class="hidden">
-                    <p>La password deve contedere:</p>
+                    <p>La password deve contenere:</p>
                     <ul>
                         <li>Almeno una lettera maiuscola.</li>
                         <li>Avere una lunghezza minima di 6 caratteri.</li>
@@ -105,7 +114,7 @@
                     </ul>
                 </div>
             </form>
-        </div>
+        </main>
         <footer>
             <div id="footer-div">
                 <div id="footer-social-div">

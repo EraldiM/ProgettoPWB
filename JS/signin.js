@@ -133,45 +133,74 @@ passwdForm.addEventListener("input", () => {
 });
 confirmPasswdForm.addEventListener("input", validateConfirmPassword);
 
-function setRuleDiv() {
-    const form = document.querySelector("#signin-div form");
-    const usrNameIcon = document.querySelector("#signin-username-div .fa-info");
-    const usrNameRule = document.querySelector("#user-name-rule-div");
-    const pwIcon = document.querySelector("#signin-password-div .fa-info");
-    const pwRule = document.querySelector("#password-rule-div");
+const signinForm = document.getElementById("form-signin");
+let activeInfoButton = null;
+let activeRules = null;
+let rulesPinned = false;
 
-    const formRect = form.getBoundingClientRect();
-    const uIconRect = usrNameIcon.getBoundingClientRect();
-    const pwIconRect = pwIcon.getBoundingClientRect();
+function positionRules(){
+    if (!activeRules) return;
 
-    usrNameRule.style.left = `${uIconRect.right - formRect.left + 8}px`;
-    usrNameRule.style.top = `${uIconRect.top - formRect.top - 60}px`;
+    const form = signinForm.getBoundingClientRect();
+    const button = activeInfoButton.getBoundingClientRect();
+    const fitsOnRight = button.right + activeRules.offsetWidth + 16 <= window.innerWidth;
+    const left = fitsOnRight ? button.right + 8 : button.right - activeRules.offsetWidth;
+    const top = fitsOnRight ? button.top - 60 : button.bottom + 8;
 
-    pwRule.style.left = `${pwIconRect.right - formRect.left + 8}px`;
-    pwRule.style.top = `${pwIconRect.top - formRect.top - 60}px`;
+    activeRules.style.left = `${left - form.left}px`;
+    activeRules.style.top = `${top - form.top}px`;
 }
 
-setRuleDiv();
+function hideRules(){
+    if (!activeRules) return;
+    activeRules.classList.add("hidden");
+    activeInfoButton.setAttribute("aria-expanded", "false");
+    activeInfoButton = null;
+    activeRules = null;
+    rulesPinned = false;
+}
 
-document.querySelector("#username-info-span").addEventListener("mouseenter", ()=>{
-    let rule_div = document.getElementById("user-name-rule-div");
-    rule_div.classList.remove("hidden");
+function showRules(button){
+    if (activeInfoButton === button) return;
+    hideRules();
+    activeInfoButton = button;
+    activeRules = document.getElementById(button.getAttribute("aria-controls"));
+    button.setAttribute("aria-expanded", "true");
+    activeRules.classList.remove("hidden");
+    positionRules();
+}
+
+document.querySelectorAll(".signin-info-button").forEach(button => {
+    button.addEventListener("pointerenter", event => {
+        if (event.pointerType === "mouse" && !rulesPinned) showRules(button);
+    });
+
+    button.addEventListener("pointerleave", () => {
+        if (activeInfoButton === button && !rulesPinned) hideRules();
+    });
+
+    button.addEventListener("click", () => {
+        showRules(button);
+        rulesPinned = true;
+        activeRules.scrollIntoView({block: "nearest"});
+    });
 });
 
-document.querySelector("#username-info-span").addEventListener("mouseleave", ()=>{
-    let rule_div = document.getElementById("user-name-rule-div");
-    rule_div.classList.add("hidden");
+document.addEventListener("click", event => {
+    if (activeRules && !activeRules.contains(event.target) && !activeInfoButton.contains(event.target)){
+        hideRules();
+    }
 });
 
-document.querySelector("#password-info-span").addEventListener("mouseenter", () => {
-    document.querySelector("#password-rule-div").classList.remove("hidden");
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && activeInfoButton){
+        if (rulesPinned) activeInfoButton.focus();
+        hideRules();
+    }
 });
 
-document.querySelector("#password-info-span").addEventListener("mouseleave", () => {
-    document.querySelector("#password-rule-div").classList.add("hidden");
-});
+window.addEventListener("resize", positionRules);
 
-const signinForm = document.getElementById("form-signin");
 signinForm.addEventListener("submit", async function(event){
     event.preventDefault();
     const checks = [

@@ -41,6 +41,16 @@ app.get("/public/qrcodes/coach-:id.svg", async (req, res) => {
     res.type("svg").send(svg);
 });
 
+// We allow HTTP testing on the local network only in development.
+function setSessionCookie(req, res, token, maxAge){
+    res.cookie("token", token, {
+        httpOnly: true,
+        secure: req.secure || process.env.NODE_ENV !== "development",
+        maxAge,
+        sameSite: "strict"
+    });
+}
+
 // adding the authentication
 // This function provides an authentication method checking the token (if present) provided by the client 
 // and if the Token if invalid we redirect him on the login page.
@@ -69,7 +79,7 @@ function authenticateToken(req, res, next){
 //     const token = req.cookies.token;
 //     if (!token){ // if the user is not authenitcated we redirect him on the login page
 //         return res.status(401).json({
-//             error: "Utente non autenticato"
+//             error: "User not authenticated"
 //         })
 //     }
 //     try {
@@ -78,7 +88,7 @@ function authenticateToken(req, res, next){
 //         next();
 //     } catch (error) {
 //         return res.status(401).json({
-//             error: "Token non valido o scaduto"
+//             error: "Invalid or expired token"
 //         });
 //     }
 // }
@@ -101,11 +111,6 @@ function redirectIfAuthenticated(req, res, next){
         return next();
     }
 }
-
-// Mantiene validi i link salvati e i QR già condivisi, inclusi i parametri.
-app.get(/^\/(?:public\/new_(?:index|aboutus|coach|explore|login|signin)|private\/new_profile)\.html$/, (req, res) => {
-    res.redirect(301, req.originalUrl.replace("/new_", "/"));
-});
 
 app.use('/JS', express.static(__dirname + "/JS"));
 app.use('/style', express.static(__dirname + "/style"));
@@ -227,12 +232,7 @@ app.post("/api/login", async (req, res) =>{
         });
 
         // The token has a expiration time of 1000 hours
-        res.cookie("token", token,{
-            httpOnly: true,
-            secure: true,
-            maxAge: 3600000000,
-            sameSite: "strict"
-        });
+        setSessionCookie(req, res, token, 3600000000);
 
         res.json({
             success: true,
@@ -247,7 +247,7 @@ app.post("/api/login", async (req, res) =>{
 
 // ************************************
 //
-// This section covers login.html routes
+// This section covers profile.html routes
 //
 // ************************************
 
@@ -297,7 +297,7 @@ app.patch("/api/change-username",authenticateToken, async (req, res)=>{
         });
 
     } catch (error) {
-        // console.log("Errore: ", error);
+        // console.log("Error: ", error);
         if (error.code === "ER_DUP_ENTRY"){
             return res.status(409).json({
                 error : "Username già in utilizzo"
@@ -309,7 +309,7 @@ app.patch("/api/change-username",authenticateToken, async (req, res)=>{
 
 // ***************************************
 //
-// This section covers explore.html routes
+// This section covers signin.html routes
 //
 // ***************************************
 
@@ -465,12 +465,7 @@ app.post("/api/signin", async (req, res)=>{
         expiresIn: "1h"
     });
 
-    res.cookie("token", token,{
-        httpOnly: true,
-        secure: true,
-        maxAge: 3600000,
-        sameSite: "strict"
-    });
+    setSessionCookie(req, res, token, 3600000);
 
     res.json({
         success: true,
@@ -761,7 +756,7 @@ function parseDateTime(time){
     const [year, month, day, hour, minute, second] = match.slice(1).map(Number);
     const date = new Date(year, month - 1, day, hour, minute, second);
 
-    // Date normalizza valori impossibili, per esempio il 31 febbraio.
+    // Date automatically adjusts invalid dates such as February 31.
     if (date.getFullYear() !== year ||
         date.getMonth() !== month - 1 ||
         date.getDate() !== day ||

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,6 +13,11 @@
     </head>
     <body>
         <nav class="navbar" aria-label="Navigazione principale">
+            <button type="button" id="menu-button" aria-label="Menu principale" aria-controls="nav-links" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
             <ul id="nav-links">
                 <li><a href="/public/index.html">Home</a></li>
                 <li><a href="/public/explore.html">Esplora</a></li>
@@ -32,7 +37,7 @@
             </div>
         </nav>  
 
-        <div id="home-main-section">
+        <main id="home-main-section">
             <div id="home-sec-1">
                 <div class="home-card">
                     <div id="home-card-col1">
@@ -41,7 +46,7 @@
                        <a href="/public/explore.html" id="learn-more-link"><span>Scopri di più <i class="fa-solid fa-arrow-up-long"></i></span></a>
                     </div>
                     <div id="home-card-col2">
-                       <img src="../imgs/oni.jpg" alt=""> 
+                       <img src="../imgs/oni.jpg" alt="Atleta in planche sulle parallele all’aperto, con il corpo orizzontale e le braccia tese.">
                     </div>
                 </div>
             </div>
@@ -55,46 +60,46 @@
                     <div>
                         <h2>Livello principiante</h2>
                         <div class="div-image-container">
-                            <img src="../imgs/beginner/pu.jpg" alt="">
-                            <img src="../imgs/beginner/pushup.jpg" alt="">
-                            <img src="../imgs/beginner/squat.jpg" alt="">
+                            <img src="../imgs/beginner/pu.jpg" alt="Trazione alla sbarra con il mento all’altezza delle mani.">
+                            <img src="../imgs/beginner/pushup.jpg" alt="Piegamento sulle braccia con il petto vicino al pavimento.">
+                            <img src="../imgs/beginner/squat.jpg" alt="Squat a corpo libero con le braccia distese in avanti.">
                             <div class="image-arrow-container">
-                                <span class="left-arrow">
-                                    <i class="fas fa-chevron-left"></i>
-                                </span> 
-                                <span class="right-arrow">
-                                    <i class="fas fa-chevron-right"></i>
-                                </span>
+                                <button type="button" class="left-arrow" aria-label="Immagine precedente">
+                                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" class="right-arrow" aria-label="Immagine successiva">
+                                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
                     <div>
                         <h2>Livello intermedio</h2>
                         <div class="div-image-container">
-                            <img src="../imgs/intermediate/hs.jpg" alt="">
-                            <img src="../imgs/intermediate/mu.jpg" alt="">
+                            <img src="../imgs/intermediate/hs.jpg" alt="Verticale sulle parallele basse con le gambe unite.">
+                            <img src="../imgs/intermediate/mu.jpg" alt="Atleta nella posizione finale del muscle-up, con il busto sopra la sbarra e le braccia tese.">
                             <div class="image-arrow-container">
-                                <span class="left-arrow">
-                                    <i class="fas fa-chevron-left"></i>
-                                </span> 
-                                <span class="right-arrow">
-                                    <i class="fas fa-chevron-right"></i>
-                                </span>
+                                <button type="button" class="left-arrow" aria-label="Immagine precedente">
+                                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" class="right-arrow" aria-label="Immagine successiva">
+                                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
                     <div>
                         <h2>Livello avanzato</h2>   
                         <div class="div-image-container">
-                            <img src="../imgs/advance/ofl.jpg" alt="">
-                            <img src="../imgs/advance/planche.jpg" alt="">
+                            <img src="../imgs/advance/ofl.jpg" alt="Front lever a un braccio con il corpo parallelo al suolo.">
+                            <img src="../imgs/advance/planche.jpg" alt="Planche sulle parallele basse con le gambe tese e sollevate da terra.">
                             <div class="image-arrow-container">
-                                <span class="left-arrow">
-                                    <i class="fas fa-chevron-left"></i>
-                                </span> 
-                                <span class="right-arrow">
-                                    <i class="fas fa-chevron-right"></i>
-                                </span>
+                                <button type="button" class="left-arrow" aria-label="Immagine precedente">
+                                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" class="right-arrow" aria-label="Immagine successiva">
+                                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -109,7 +114,7 @@
                     </div>
                 </div> 
             </div>
-        </div>
+        </main>
         <footer>
             <div id="footer-div">
                 <div id="footer-social-div">

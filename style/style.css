@@ -94,7 +94,6 @@ body{
 }
 
 .unavailable-link{
-    opacity: 0.6;
     cursor: default;
 }
 
@@ -148,7 +147,7 @@ body{
 }
 
 .navbar > ul > li > a[aria-current="page"] {
-  color: #278a42;
+  color: #26753d;
   border-bottom: 2px solid;
   border-bottom-color: #31ad52;
 }
@@ -260,12 +259,12 @@ margin: 0;
 .button-3:disabled {
     background-color: #94d3a2;
     border-color: rgba(27, 31, 35, .1);
-    color: rgba(255, 255, 255, .8);
+    color: #24412c;
     cursor: default;
 }
 
 .button-3:active {
-    background-color: #298e46;
+    background-color: #26753d;
     box-shadow: rgba(20, 70, 32, .2) 0 1px 0 inset;
 }
 
@@ -362,7 +361,7 @@ margin: 0;
     text-decoration: none;
     outline: 2px solid #31ad52;
     color: #fff;
-    background-color: #5db374;
+    background-color: #26753d;
 }
 
 #home-sec-2{
@@ -382,7 +381,7 @@ margin: 0;
 #sec-2-title{
     font-family: "Playfair", sans-serif;
     background: #4E750B;
-    background: linear-gradient(to right, #4E750B 0%, #65B45D 100%);
+    background: linear-gradient(to right, #4E750B 0%, #398342 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     display: flex;
@@ -479,6 +478,15 @@ margin: 0;
     justify-content: space-between;
     align-self: center;
     width: inherit;
+}
+
+.image-arrow-container > button{
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
 }
 
 .fa-chevron-left, .fa-chevron-right{
@@ -671,7 +679,7 @@ margin: 0;
 
 #login-text-error{
     position:  absolute;
-    color: #f00;
+    color: #b42318;
 }
 
 #no-acc-sign-in{
@@ -684,7 +692,7 @@ margin: 0;
 #no-acc-sign-in a{
     font-family: "Manrope", sans-serif;
     font-weight: 700;
-    color: #999;
+    color: #626262;
     padding-right: 1.2em;
     text-decoration: none;
 }
@@ -819,7 +827,7 @@ margin: 0;
     gap: 3em;
     flex-wrap: wrap;
     align-items: baseline;
-    border-bottom: 1px solid #999;
+    border-bottom: 1px solid #626262;
 }
 
 #filter-search-coach-name{
@@ -868,7 +876,7 @@ margin: 0;
 
 #filter-search-button-coaches:hover{
     color: #fff;
-    background-color: #31ad52;
+    background-color: #26753d;
 }
 
 #filter-search-button-coaches svg{
@@ -1089,7 +1097,7 @@ margin: 0;
 }
 
 #signin-form-container input:focus-visible{
-    outline: 1px solid #298e46;
+    outline: 1px solid #26753d;
 }
 
 #button-sex{
@@ -1132,12 +1140,12 @@ margin: 0;
 }
 
 #sex-list{
-    color: #7d7d7d;
+    color: #626262;
     border-radius: 15px;
     font-size: 1em;
     background-color: white;
     list-style: none;
-    border: 1px solid #999;
+    border: 1px solid #626262;
     margin: 0;
     width: 14em;
     padding: 0.6em 2em 0.6em 0.4em;
@@ -1167,17 +1175,28 @@ margin: 0;
     width: fit-content;
 }
 
+.signin-info-button{
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
 #signin-div .fa-info{
     /* position: absolute; */
     /* margin-left: 4em; */
-    color: #aaa;
-    /* padding: 0.5em; */
-    /* border-radius: 50%; */
-    outline: 2px solid #aaa;
+    width: 1em;
+    color: #626262;
+    padding: 0.5em;
+    border-radius: 50%;
+    outline: 2px solid #626262;
     transition: color 0.5s ease, outline-color 0.5s ease;
 }
 
-#signin-div .fa-info:hover{
+.signin-info-button:hover .fa-info,
+.signin-info-button[aria-expanded="true"] .fa-info{
     color: #3b8532;
     outline-color: #3b8532;
 }
@@ -1214,14 +1233,14 @@ margin: 0;
 }
 
 #signin-form-container .signin-p-verify.text-green{
-    color: #298e46;
+    color: #26753d;
 }
 
 .signin-p-verify{
     position: absolute;
     padding:0;
     margin: 0;
-    color: #f00; 
+    color: #b42318;
     font-size: 1em;
     font-family: "Playfair", sans-serif;
 }
@@ -1237,7 +1256,7 @@ margin: 0;
     text-align: right;
     font-family: "Manrope", sans-serif;
     font-weight: 700;
-    color: #999;
+    color: #626262;
     padding-right: 1.2em;
     text-decoration: none;
     display: block;
@@ -1387,7 +1406,7 @@ margin: 0;
 
 
 #close-booking-button:hover{
-    background-color: #888;
+    background-color: #626262;
     color: #fff;
 }
 
@@ -1428,7 +1447,7 @@ margin: 0;
 
 #booking-left-arrow:hover, #booking-right-arrow:hover{
     background-color: #ccc;
-    color: #fff;
+    color: #222;
 }
 
 .days, .time-slot-div{
@@ -1528,7 +1547,7 @@ margin: 0;
 
 #booking-response-div{
     text-align: center;
-    color: #65B45D;
+    color: #26753d;
     font-family: "Manrope", sans-serif;
     font-size: 3.5em;
     font-weight: 600;
@@ -1599,7 +1618,7 @@ margin: 0;
 }
 
 .review-rating span{
-    color: #c58919;
+    color: #895e0b;
     letter-spacing: 0.1em;
 }
 
@@ -1626,7 +1645,7 @@ margin: 0;
 }
 
 .review-arrow:hover{
-    background-color: #31ad52;
+    background-color: #26753d;
 }
 
 .review-arrow:focus-visible{
@@ -1669,7 +1688,7 @@ margin: 0;
 
 /* ******************************************************* */
 /*                                                         */
-/*   The section below is relative to prenotazioni.html    */
+/*   The section below is relative to reservation.html     */
 /*                                                         */
 /* ******************************************************* */
 
@@ -1857,11 +1876,11 @@ margin: 0;
 }
 
 .gold{
-    color: gold;
+    color: #926900;
 }
 
 .dark-gold{
-    color: #9F7F03
+    color: #725600
 }
 
 #review-button-p{
@@ -1875,7 +1894,7 @@ margin: 0;
 }
 
 #sub-label-review{
-    color: #bbb;
+    color: #626262;
     font-size: 0.9em !important;
 }
 
@@ -1982,12 +2001,12 @@ margin: 0;
 
 .aboutus-card{
     width: 60%;
-    height: 10em;
+    min-height: 10em;
     background-color: #fff;
     margin-left: 1em;
     margin-top: 3em;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
 }
 
@@ -1998,6 +2017,7 @@ margin: 0;
 
 .card-col1{
     text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .card-col1 h2{
@@ -2008,4 +2028,419 @@ margin: 0;
 .card-col1 p{
     font-size: 0.5em;
     padding: 0.2em 0.8em;
+}
+
+.card-col2{
+    position: relative;
+}
+
+.aboutus-image{
+    position: absolute;
+    inset: 0;
+    display: block;
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+}
+
+/* ************************************************** */
+/*   Mobile styles                                    */
+/* ************************************************** */
+
+#menu-button{
+    display: none;
+}
+
+@media (max-width: 480px){
+    body{
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .button-3{
+        white-space: normal;
+    }
+
+    .pop-up, dialog{
+        max-width: calc(100% - 2rem);
+        box-sizing: border-box;
+    }
+
+    /* Navbar and footer */
+    .navbar{
+        grid-template-columns: 1fr 1fr;
+        padding: 0.75rem 1rem;
+        font-size: 1.2rem;
+    }
+
+    #menu-button{
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        width: 3rem;
+        height: 3rem;
+    }
+
+    #menu-button span{
+        width: 1.6rem;
+        height: 3px;
+        border-radius: 2px;
+        background-color: #344e41;
+    }
+
+    #profile{
+        grid-column: 2;
+    }
+
+    #nav-links{
+        display: none;
+        grid-area: auto;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        margin: 0;
+        padding: 0.5em 1.5em 1em;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        background-color: #fff;
+        box-shadow: 0 8px 12px rgba(29, 65, 41, 0.1);
+        max-height: calc(100dvh - 100%);
+        box-sizing: border-box;
+        overflow-y: auto;
+    }
+
+    #menu-button[aria-expanded="true"] + #nav-links{
+        display: flex;
+    }
+
+    #nav-links a{
+        width: fit-content;
+    }
+
+    footer{
+        padding: 2em 1em;
+        justify-content: center;
+        text-align: center;
+    }
+
+    #footer-useful-links p{
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1em 0;
+        font-size: 1em;
+    }
+
+    #footer-phone-num{
+        align-self: center;
+    }
+
+    /* Home page and map */
+    #home-main-section{
+        gap: 4em;
+    }
+
+    .home-card, #home-sec-2, #map-div, #login-div, #form-signin, #profile-card, .coach-card-scene{
+        width: calc(100% - 2rem);
+        margin-inline: auto;
+    }
+
+    .home-card{
+        margin-top: 7em;
+        text-align: center;
+    }
+
+    #home-card-col1{
+        box-sizing: border-box;
+        padding: 1em 1em 2em;
+    }
+
+    .home-card p{
+        margin: 1em 0 2em;
+    }
+
+    #home-card-col2 img{
+        display: block;
+    }
+
+    #sec-2-title h1, #level-card-container h2, #map-div h1{
+        font-size: 1.5rem;
+        padding-inline: 0.5em;
+        box-sizing: border-box;
+    }
+
+    #level-card-container > div{
+        width: min(22em, calc(100% - 2em));
+    }
+
+    .div-image-container{
+        position: relative;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+    }
+
+    #map-div-flex{
+        flex-direction: column;
+        padding: 1em;
+    }
+
+    #map, #map-coach-res{
+        width: 100%;
+    }
+
+    #map-coach-res{
+        height: auto;
+        max-height: 22em;
+    }
+
+    .home-region-coach-card{
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .home-region-coach-card a{
+        font-size: 1.4em;
+    }
+
+    /* Login and registration */
+    #login-main-section, #signin-div{
+        padding-top: 7em;
+    }
+
+    #login-div{
+        margin-top: 0;
+    }
+
+    #signin-form, .login-form-div input, #sex-list-wrapper, #sex-list{
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .login-form-div, #signin-form-container{
+        padding: 1em 1.25em;
+    }
+
+    #signin-form-container input{
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    #signin-form-container #username-form, #signin-form-container #password-form{
+        width: calc(100% - 3.25rem);
+    }
+
+    .signin-p-verify{
+        position: static;
+    }
+
+    #user-name-rule-div, #password-rule-div{
+        max-width: calc(100% - 2.5rem);
+        box-sizing: border-box;
+        z-index: 1;
+    }
+
+    /* Profile and coach card */
+    #profile-card{
+        height: auto;
+    }
+
+    #gradient-upper-background{
+        height: 5em;
+    }
+
+    #profile-information-div, #coach-card-grid-div{
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.4em;
+        padding: 2em;
+        margin-top: 0;
+    }
+
+    #profile-information-div span:nth-child(odd), #coach-card-grid-div span:nth-child(odd){
+        text-align: left;
+        font-size: 1em;
+        font-weight: 600;
+    }
+
+    .profile-information-field, #profile-username-div, #coach-card-grid-div span:nth-child(even), #coach-disciplines{
+        font-size: 1.15rem;
+        margin-bottom: 1em;
+    }
+
+    #profile-name-span, .reservation-status, #review-button-p, #cancellation-dialog p{
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5em;
+    }
+
+    #change-name-input{
+        max-width: 100%;
+        box-sizing: border-box;
+        font-size: 1rem;
+    }
+
+    #coach-main-div{
+        padding: 6em 0 4em;
+    }
+
+    #coach-main-div h1, #profile-main-div h1{
+        text-align: center;
+        font-size: 1.75rem;
+    }
+
+    .coach-card-face{
+        min-width: 0;
+        height: auto;
+    }
+
+    .flip-coach-card-button{
+        right: 1.4em;
+        top: 1.4em;
+    }
+
+    #coach-card-grid-div{
+        padding: 4em 2.25em 1em;
+    }
+
+    #coach-disciplines{
+        padding-left: 1.2em;
+    }
+
+    #coach-qr{
+        width: 100%;
+    }
+
+    #button-booking-options{
+        max-width: calc(100% - 5rem);
+        font-size: 1.1em;
+    }
+
+    /* Explore */
+    #explore-div{
+        margin-top: 5em;
+    }
+
+    #filter-div{
+        padding: 2em 0;
+        margin: 0 1em;
+        gap: 1em;
+    }
+
+    #filter-search-coach-name, #discipline-container, #region-container, #discipline-list, #region-list{
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    #coaches-result{
+        margin: 2em 1em 0;
+        gap: 1em;
+    }
+
+    #coaches-result a{
+        width: 100%;
+    }
+
+    .coach-card{
+        width: auto;
+        padding: 1.5em 0.5em;
+    }
+
+    .coach-fullname{
+        font-size: 1.5em;
+    }
+
+    /* Reservations */
+    #booking-div{
+        padding: 2em 1em 1em;
+    }
+
+    #close-booking-button{
+        top: 0;
+        margin: 0.4em;
+    }
+
+    .week{
+        display: flex;
+        align-items: center;
+    }
+
+    #booking-week{
+        flex: 1;
+        font-size: 1.1em;
+        padding: 0 0.25em;
+    }
+
+    #coach-main-div #booking-div h1, #selected-day-span, #booking-response-div, #date-book-button{
+        font-size: 1.3rem;
+    }
+
+    .days, .time-slot-div, #booking-notes-div{
+        margin: 1.5em 0;
+        gap: 1.5em 0.5em;
+    }
+
+    #reservation-main-div{
+        padding: 7em 1em 4em;
+    }
+
+    .reservation-list{
+        padding: 1em;
+        grid-template-columns: minmax(0, 1fr);
+        text-align: left;
+    }
+
+    .future-reservation-class{
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.6em;
+    }
+
+    .future-reservation-class > b{
+        display: none;
+    }
+
+    .future-reservation-class > span:nth-child(3n+1){
+        font-weight: 700;
+    }
+
+    .reservation-status{
+        padding-bottom: 1em;
+        border-bottom: 1px solid #d8e5d9;
+    }
+
+    .cancel-reservation-button, .reservation-notes-button{
+        margin-left: 0;
+    }
+
+    #review-text{
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* About us */
+    #aboutus-top-section{
+        font-size: 1rem;
+        padding-top: 1em;
+    }
+
+    .aboutus-card, .aboutus-card:nth-child(2n+1){
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 10em;
+        width: auto;
+        margin: 2em 0;
+        padding: 1em;
+    }
+
+    .card-col1 h2{
+        font-size: 1.5em;
+    }
+
+    .card-col1 p{
+        font-size: 1em;
+    }
 }

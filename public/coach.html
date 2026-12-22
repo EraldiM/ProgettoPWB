@@ -11,6 +11,11 @@
     </head>
     <body>
         <nav class="navbar" aria-label="Navigazione principale">
+            <button type="button" id="menu-button" aria-label="Menu principale" aria-controls="nav-links" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
             <ul id="nav-links">
                 <li><a href="/public/index.html">Home</a></li>
                 <li><a href="/public/explore.html">Esplora</a></li>
@@ -36,9 +41,9 @@
                     <button id="close-booking-button" type="button" aria-label="Chiudi prenotazione"><i class="fas fa-times" aria-hidden="true"></i></button>
                     <h1>Scegli la settimana dell'incontro</h1>
                     <div class="week">
-                        <button type="button" id="booking-left-arrow"><i class="fas fa-long-arrow-alt-left"></i></button>
+                        <button type="button" id="booking-left-arrow" aria-label="Settimana precedente"><i aria-hidden="true" class="fas fa-long-arrow-alt-left"></i></button>
                         <span id="booking-week"></span>
-                        <button type="button" id="booking-right-arrow"><i class="fas fa-long-arrow-alt-right"></i></button>
+                        <button type="button" id="booking-right-arrow" aria-label="Settimana successiva"><i aria-hidden="true" class="fas fa-long-arrow-alt-right"></i></button>
                     </div>
                     <h1 id="booking-day-selector">Seleziona il giorno:</h1>
                     <div class="days">
@@ -110,7 +115,7 @@
                         <div id="coach-card-back" class="coach-card-face" inert>
                             <button type="button" class="flip-coach-card-button" aria-label="Mostra dati coach"><i class="fas fa-share" aria-hidden="true"></i></button>
                             <div id="coach-qr-container" hidden>
-                                <img id="coach-qr" alt="">
+                                <img id="coach-qr" alt="QR code per aprire la pagina del coach">
                             </div>
                         </div>
                     </div>

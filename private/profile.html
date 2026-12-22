@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,6 +12,11 @@
     </head>
     <body>
         <nav class="navbar" aria-label="Navigazione principale">
+            <button type="button" id="menu-button" aria-label="Menu principale" aria-controls="nav-links" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
             <ul id="nav-links">
                 <li><a href="/public/index.html">Home</a></li>
                 <li><a href="/public/explore.html">Esplora</a></li>
@@ -30,7 +35,7 @@
                 </nav> 
             </div>
         </nav>  
-        <div class="main-div" id="profile-main-div">
+        <main class="main-div" id="profile-main-div">
             <h1>Benvenuto!</h1> 
             <div id="profile-card">
                 <div id="gradient-upper-background"></div>
@@ -39,7 +44,7 @@
                     <div id="profile-username-div">
                         <p id="profile-name-span">
                             <span class="profile-information-field"  id="profile-username-field"></span>
-                            <button id="change-name" class="modify-container"><i class="fa-solid fa-pencil"></i></button>
+                            <button id="change-name" class="modify-container" aria-label="Modifica nome utente"><i class="fa-solid fa-pencil" aria-hidden="true"></i></button>
                             <button class="button-3" id="submit-change-name-button" hidden>
                                 Salva
                             </button>
@@ -52,7 +57,7 @@
                     <span class="profile-field">Data di iscrizione</span><span class="profile-information-field" id="profile-subscription-field"></span>
                 </div>
             </div>
-        </div>
+        </main>
         <footer>
             <div id="footer-div">
                 <div id="footer-social-div">

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,11 @@
     </head>
     <body>
         <nav class="navbar" aria-label="Navigazione principale">
+            <button type="button" id="menu-button" aria-label="Menu principale" aria-controls="nav-links" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
             <ul id="nav-links">
                 <li><a href="/public/index.html">Home</a></li>
                 <li><a href="/public/explore.html">Esplora</a></li>
@@ -29,7 +34,7 @@
                 </nav> 
             </div>
         </nav>  
-        <div id="explore-div">
+        <main id="explore-div">
             <div id="filter-div">
                 <input type="text" name="" value="" id="filter-search-coach-name" placeholder="Nome del Coach.">
                 <div id="discipline-container">
@@ -51,7 +56,7 @@
         <div id="more-coaches-div">
             <button type="button" class="button-3" id="get-more-coaches">+</button>
         </div>
-        </div>
+        </main>
         <footer>
             <div id="footer-div">
                 <div id="footer-social-div">

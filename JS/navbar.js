@@ -1,4 +1,4 @@
-// Avvia la richiesta subito, anche se il browser sta ancora leggendo la pagina.
+// We start the request while the browser is still parsing the page.
 const authentication = checkAuthentication();
 
 async function checkAuthentication() {
@@ -25,26 +25,29 @@ async function logout(){
     }
 }
 
-function initProfileMenu() {
-    const button = document.getElementById("profile");
-    const menu = document.getElementById("icon-sub-menu");
+function initMenu(button){
+    const menu = document.getElementById(button.getAttribute("aria-controls"));
+    const mobileMenu = button.id === "menu-button";
 
     function setOpen(open) {
-        menu.hidden = !open;
+        if (!mobileMenu) menu.hidden = !open;
         button.setAttribute("aria-expanded", String(open));
     }
 
     function closeOutside(event) {
-        if (!menu.hidden && !button.contains(event.target) && !menu.contains(event.target)) {
+        if (button.getAttribute("aria-expanded") === "true" && !button.contains(event.target) && !menu.contains(event.target)) {
             setOpen(false);
         }
     }
 
-    button.addEventListener("click", () => setOpen(menu.hidden));
+    button.addEventListener("click", () => setOpen(button.getAttribute("aria-expanded") !== "true"));
+    if (mobileMenu){
+        window.matchMedia("(max-width: 480px)").addEventListener("change", () => setOpen(false));
+    }
     document.addEventListener("click", closeOutside);
     document.addEventListener("focusin", closeOutside);
     document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !menu.hidden) {
+        if (event.key === "Escape" && button.getAttribute("aria-expanded") === "true") {
             setOpen(false);
             button.focus();
         }
@@ -52,7 +55,8 @@ function initProfileMenu() {
 }
 
 async function initAccount() {
-    initProfileMenu();
+    initMenu(document.getElementById("menu-button"));
+    initMenu(document.getElementById("profile"));
     for (const link of document.querySelectorAll(".navbar a[href]")) {
         if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
     }

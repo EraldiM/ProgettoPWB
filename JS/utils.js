@@ -23,10 +23,10 @@ export function createPopup(){
 
             setTimeout(() => {
                 popupDiv.addEventListener("transitionend", () => {
-                    popupDiv.remove(); // Rimosso dopo la risalita
+                    popupDiv.remove(); // Remove the pop-up once it slides back up
                 }, { once: true });
 
-                popupDiv.classList.remove("pop-up-transform"); // Risale
+                popupDiv.classList.remove("pop-up-transform"); // Slide the pop-up back up
             }, 3000);
         });
     });

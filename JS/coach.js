@@ -1,6 +1,6 @@
 import { setPopup } from "./utils.js";
 
-// Parametri della pagina e riferimenti agli elementi già presenti nell'HTML.
+// Page parameters and references to existing HTML elements
 const pagaParams = new URLSearchParams(window.location.search);
 const coach_id = pagaParams.get("coach_id");
 const leftArrow = document.getElementById("booking-left-arrow");
@@ -17,17 +17,17 @@ const coachDiv = document.getElementById("coach-card-div");
 const coachCardFront = document.getElementById("coach-card-front");
 const coachCardBack = document.getElementById("coach-card-back");
 
-// Stato condiviso tra caricamento delle disponibilità e selezione dello slot.
+// Shared state for loading availability and selecting a time slot
 let date2 = getLastMon();
 let coach_schedule = [];
 let coachBooked = [];
 let global_start_time;
-let selected_day; // 0 = lunedì, 1 = martedì, ..., 6 = domenica.
+let selected_day; // 0 = Monday, 1 = Tuesday, ..., 6 = Sunday
 let selected_time_slot;
 let availabilityRequest;
 let dayNumMonyear;
 
-// Funzioni per le date.
+// Date helper functions
 function sumDays(ogDate, days) {
     const date = new Date(ogDate);
     date.setDate(date.getDate() + days);
@@ -43,7 +43,7 @@ function getLastMon(date = new Date()) {
 }
 
 function getDateFromString(dateString) {
-    // Accetta sia le date ISO dell'API sia "YYYY-MM-DD HH:mm:ss".
+    // We accept both ISO dates from the API and dates in the format "YYYY-MM-DD HH:mm:ss".
     return new Date(dateString.replace(" ", "T"));
 }
 
@@ -59,7 +59,7 @@ function formattedweek(start, finish) {
     return `${giornoInizio}–${fineFormattata}`;
 }
 
-// Caricamento dei dati del coach.
+// Loading coach details
 async function loadCoach() {
     if (!coach_id) {
         return;
@@ -253,7 +253,7 @@ async function loadCoachReviews() {
     }
 }
 
-// Aggiornamento della settimana e dei giorni disponibili.
+// Updating the week and available days
 function resetTimeSelection() {
     global_start_time = undefined;
     selected_time_slot = undefined;
@@ -276,7 +276,7 @@ function updateWeekAvailability() {
 }
 
 async function updateAvailability(startDate, endDate) {
-    // Un cambio rapido di settimana annulla il caricamento precedente.
+    // Switching weeks cancels the previous request if it is still pending.
     availabilityRequest?.abort();
     availabilityRequest = new AbortController();
     const { signal } = availabilityRequest;
@@ -299,8 +299,8 @@ async function updateAvailability(startDate, endDate) {
     text_week.textContent = formatted_text;
 
     try {
-        // La query usa start_at < endDate: il limite esclusivo è il lunedì
-        // successivo, così comprende anche le prenotazioni di domenica.
+        // The query uses start_at < endDate, so we use the following Monday
+        // as the end date to include all bookings on Sunday.
         const date = getDateFromString(endDate + "T00:00:00");
         const params = new URLSearchParams({
             coach_id,
@@ -347,7 +347,7 @@ async function updateAvailability(startDate, endDate) {
     }
 }
 
-// Creazione e verifica degli slot orari del giorno selezionato.
+// Creating and checking time slots for the selected day
 function checkForInvalidTimeSlot(start_time, end_time) {
     return coachBooked.some(booking => {
         const start_at = getDateFromString(booking.start_at);
@@ -373,7 +373,7 @@ function renderTimeSlots() {
         const end_time = Number(day.end_time.split(":")[0]);
         const end_minute = Number(day.end_time.split(":")[1]);
 
-        // L'intera ora deve rientrare nell'orario di lavoro del coach.
+        // The full hour must fall within the coach's working hours.
         while ((start_time + 1) * 60 + start_minute <= end_time * 60 + end_minute) {
             const slotStart = new Date(year, month - 1, dayy, start_time, start_minute);
             const slotEnd = new Date(year, month - 1, dayy, start_time + 1, start_minute);
@@ -382,7 +382,7 @@ function renderTimeSlots() {
             radio.name = "time";
             radio.id = `time-${start_time}-${start_minute}`;
 
-            // Più fasce lavorative possono contenere lo stesso slot.
+            // Overlapping work periods may include the same time slot.
             if (!document.getElementById(radio.id)) {
                 const label = document.createElement("label");
                 label.textContent = `${String(start_time).padStart(2, "0")}:${String(start_minute).padStart(2, "0")}-${String(start_time + 1).padStart(2,"0") }:${String(start_minute).padStart(2, "0")}`;
@@ -401,7 +401,7 @@ function renderTimeSlots() {
     });
 }
 
-// Invio della prenotazione selezionata.
+// Submitting the selected booking
 async function bookAppointment() {
     if (!global_start_time || selected_day === undefined || bookButton.disabled) {
         return;
@@ -428,7 +428,7 @@ async function bookAppointment() {
             })
         });
 
-        // Il server attuale reindirizza al login se manca l'autenticazione.
+        // The server redirects users to the login page if they are not authenticated.
         if (res.redirected) {
             window.location.replace(res.url);
             return;
@@ -462,7 +462,7 @@ async function bookAppointment() {
     }
 }
 
-// Listener: collegano le azioni dell'utente alle funzioni sopra.
+// Event listeners for the functions above
 window.addEventListener("load", loadCoach);
 window.addEventListener("load", loadCoachReviews);
 
@@ -502,7 +502,7 @@ document.querySelectorAll('input[name="day"]').forEach(input => {
     });
 });
 
-// Gli input degli orari sono dinamici: il listener è sul contenitore.
+// We attach the listener to the container because the time slot inputs are created dynamically.
 time_container.addEventListener("change", event => {
     if (event.target.matches('input[type="radio"][name="time"]') && !event.target.disabled) {
         selected_time_slot = event.target.id;
