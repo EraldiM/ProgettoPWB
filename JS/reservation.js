@@ -28,6 +28,7 @@ let selectedCancellationButton = null;
 let selectedReservationStatus = null;
 let ratingSelected = 0;
 
+// We only add the button if the user left a note when booking the appointment.
 function appendNotesButton(container, notes){
     const note = typeof notes === "string" ? notes.trim() : "";
     if (!note) return;
@@ -50,11 +51,12 @@ function appendNotesButton(container, notes){
     container.appendChild(button);
 }
 
+// We show the status even if the reservation was cancelled, but we leave out the cancel button.
 async function renderFutureReservation(reservation){
 
     let fullname = reservation.coach_last_name + " " + reservation.coach_name;
 
-    // getting to format of the reservation as: YYYY:MM:DD start HH:mm - end HH:mm
+    // We show the date once since the reservation starts and ends on the same day.
     let giorno = reservation.start_at.replace("T" , " ").slice(0, reservation.start_at.indexOf(":",reservation.start_at.indexOf(":") + 1)) + ' - '+ reservation.end_at.split("T")[1].slice(0, 5);
 
     let coachNameSpan = document.createElement("span");
@@ -82,10 +84,10 @@ async function renderFutureReservation(reservation){
         trashIcon.classList.add("far", "fa-trash-alt")
 
         cancelReservationBtn.appendChild(trashIcon);
+        // We keep the button and the status of this reservation since all the cards use the same dialog.
         cancelReservationBtn.addEventListener("click", async function(){
             selectedBookingId = reservation.id;
             selectedCancellationButton = cancelReservationBtn;
-            console.log(selectedBookingId);
             selectedReservationStatus = reservationStatus;
             cancellationDialog.showModal()
         });
@@ -98,13 +100,13 @@ async function renderFutureReservation(reservation){
 
 }
 
+// We check if the appointment is completed and if the user has already left a review.
 function renderPastReservation(reservation){
 
     let fullname = reservation.coach_last_name + " " + reservation.coach_name;
 
-    // getting to format of the reservation as: YYYY:MM:DD start HH:mm - end HH:mm
+    // We leave out the seconds when showing the starting and ending time.
     let giorno = reservation.start_at.replace("T" , " ").slice(0, reservation.start_at.indexOf(":",reservation.start_at.indexOf(":") + 1)) + ' - '+ reservation.end_at.split("T")[1].slice(0, 5);
-    console.log(giorno);
 
     let coachNameSpan = document.createElement("span");
     coachNameSpan.textContent = fullname;
@@ -136,7 +138,7 @@ function renderPastReservation(reservation){
 }
 window.addEventListener("load", async function(){
 
-    // Making the fetch for future reservaions
+    // We get both lists with the first fetch and then load more reservations separately.
     try {
         const res = await fetch("/api/get-past-and-future-reservation", {
             method: "GET"
@@ -178,7 +180,6 @@ window.addEventListener("load", async function(){
         if (data.pr.length > 0) {
             prd.classList.remove("reservation-empty-state");
             prd.classList.add("future-reservation-class");
-            console.log(data.pr);
 
             let day = document.createElement("b");
             day.textContent = "Giorno:"
@@ -202,12 +203,13 @@ window.addEventListener("load", async function(){
             if (hasMorePast) pastObserver.observe(pastSentinel);
         }
     } catch (error) {
-        console.log("Errore: ", error);
+        console.error("Errore: ", error);
     }  
 });
 
 
 
+// We start from the last date and id we received so we don't load the same reservations twice.
 async function loadMoreFutureReservations(){
     if (loadingFuture || !hasMoreFuture) return; 
 
@@ -255,6 +257,7 @@ async function loadMoreFutureReservations(){
     }
 }
 
+// For past reservations we go back in time starting from the last one shown.
 async function loadMorePastReservations(){
     if (loadingPast || !hasMorePast) return; 
 
@@ -274,7 +277,6 @@ async function loadMorePastReservations(){
             headers: { "Content-Type": "application/json" },
         }), sleep(1000)]);
 
-        console.log(res.ok);
         if (!res.ok) {
             hasMorePast = false;
             return;
@@ -304,6 +306,7 @@ async function loadMorePastReservations(){
     }
 }
 
+// Each list has its own observer so scrolling through one list only loads reservations for that list.
 const futureObserver = new IntersectionObserver((entries) =>{
     if (entries[0].isIntersecting){
         loadMoreFutureReservations();
@@ -362,6 +365,7 @@ notesDialog.addEventListener("click", (event) => {
     if (event.target === notesDialog) notesDialog.close();
 });
 
+// We show the rating the user is pointing at and restore the selected one when the mouse leaves.
 stars.forEach((star,index) =>{
     star.addEventListener("mouseenter", ()=>{
         for (let i = 0; i < stars.length; i++) {
@@ -396,6 +400,7 @@ stars.forEach((star,index) =>{
             }
         };
     });
+    // We add one since the first star has index zero but gives a rating of one.
     star.addEventListener("click", ()=>{
         ratingSelected = index +1;
         for (let i = 0; i < stars.length; i++) {
@@ -415,6 +420,7 @@ stars.forEach((star,index) =>{
     })
 });
 
+// We wait for the server to confirm the cancellation before changing the status on the card.
 submitCancellation.addEventListener("click", async function(event){
     event.preventDefault();
     try {
@@ -429,7 +435,6 @@ submitCancellation.addEventListener("click", async function(event){
         if(!res.ok){
             return setPopup("Non è stato possibile cancellare la prenotazione", "Riprovare più tardi.", cancellationDialog);
         }
-        console.log(data);
         cancellationDialog.close();
         selectedCancellationButton.remove();
         selectedCancellationButton = null;
@@ -440,7 +445,7 @@ submitCancellation.addEventListener("click", async function(event){
 
         
     } catch (error) {
-        return console.log("Error:", error);
+        return console.error("Error:", error);
     }
 })
 
@@ -449,6 +454,7 @@ document.getElementById("close-review-dialog").addEventListener("click", ()=>{
     reviewDialog.close();
 })
 
+// We send the review with the id of the reservation the user selected when opening the dialog.
 document.getElementById("submit-review").addEventListener("click", async function(event){
     event.preventDefault();
     const reviewText = document.getElementById("review-text").value;
@@ -482,6 +488,6 @@ document.getElementById("submit-review").addEventListener("click", async functio
         reviewDialog.close();
 
     } catch (error) {
-        console.log("Errore:", error) 
+        console.error("Errore:", error)
     }
 });

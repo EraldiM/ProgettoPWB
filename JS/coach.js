@@ -28,12 +28,14 @@ let availabilityRequest;
 let dayNumMonyear;
 
 // Date helper functions
+// We make a copy of the date so we can add days without changing the one we started from.
 function sumDays(ogDate, days) {
     const date = new Date(ogDate);
     date.setDate(date.getDate() + days);
     return date.toLocaleDateString("it-IT").replaceAll("/", "-");
 }
 
+// This function gets the Monday of the selected week. If we pass a Sunday we go back six days.
 function getLastMon(date = new Date()) {
     const mon = new Date(date);
     const diffDays = (mon.getDay() + 6) % 7;
@@ -47,6 +49,7 @@ function getDateFromString(dateString) {
     return new Date(dateString.replace(" ", "T"));
 }
 
+// We use the first and last day to show the week above the booking form.
 function formattedweek(start, finish) {
     const dataInizio = getDateFromString(start + "T00:00:00");
     const dataFine = getDateFromString(finish + "T00:00:00");
@@ -59,7 +62,7 @@ function formattedweek(start, finish) {
     return `${giornoInizio}–${fineFormattata}`;
 }
 
-// Loading coach details
+// We use the coach id in the URL to load the coach's information and the QR code.
 async function loadCoach() {
     if (!coach_id) {
         return;
@@ -77,6 +80,7 @@ async function loadCoach() {
             throw new Error("Coach non trovato");
         }
 
+        document.title = `${coach.name} ${coach.last_name} | YouCoach`;
         document.getElementById("coach-page-title").textContent = `Benvenuto nella pagina di ${coach.name} ${coach.last_name}`;
 
         const coachName = document.getElementById("coach-name");
@@ -108,7 +112,7 @@ async function loadCoach() {
     }
 }
 
-// Loading reviews into the review section
+// We create a separate card for each review we get from the server.
 function createReviewCard(review) {
     const card = document.createElement("article");
     card.classList.add("review-card");
@@ -144,6 +148,7 @@ function createReviewCard(review) {
     return card;
 }
 
+// We only need the arrows and the timer if the coach has more than one review.
 async function loadCoachReviews() {
     if (!coach_id) return;
 
@@ -191,6 +196,7 @@ async function loadCoachReviews() {
         nextButton.setAttribute("aria-label", "Recensione successiva");
         nextButton.textContent = "›";
 
+        // We put a copy of the last review at the beginning and a copy of the first one at the end.
         const lastCard = createReviewCard(data.reviews[data.reviews.length - 1]);
         lastCard.setAttribute("aria-hidden", "true");
         track.appendChild(lastCard);
@@ -208,6 +214,7 @@ async function loadCoachReviews() {
         let isMoving = false;
         let reviewTimer;
 
+        // We wait for the previous movement to finish before changing the review again.
         function moveReview(direction) {
             if (isMoving) return;
             isMoving = true;
@@ -218,10 +225,12 @@ async function loadCoachReviews() {
         track.addEventListener("transitionend", event => {
             if (event.target !== track || event.propertyName !== "transform") return;
 
+            // If we reach one of the copies we go back to the original card without showing the movement.
             if (currentReview === 0 || currentReview === data.reviews.length + 1) {
                 currentReview = currentReview === 0 ? data.reviews.length : 1;
                 track.style.transition = "none";
                 track.style.transform = `translateX(-${currentReview * 100}%)`;
+                // We let the browser apply the new position before enabling the transition again.
                 track.getBoundingClientRect();
                 track.style.transition = "";
             }
@@ -232,6 +241,7 @@ async function loadCoachReviews() {
             clearInterval(reviewTimer);
         }
 
+        // We stop the previous timer first so we don't start a second one when the user leaves the card.
         function startReviewTimer() {
             stopReviewTimer();
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -253,7 +263,7 @@ async function loadCoachReviews() {
     }
 }
 
-// Updating the week and available days
+// When the user changes the day we also clear the hour selected for the previous one.
 function resetTimeSelection() {
     global_start_time = undefined;
     selected_time_slot = undefined;
@@ -261,6 +271,7 @@ function resetTimeSelection() {
     time_container.replaceChildren();
 }
 
+// We disable the left arrow once we get back to the current week.
 function updateLeftArrowState() {
     const isCurrentWeek = date2 <= getLastMon();
     leftArrow.classList.toggle("not-select", isCurrentWeek);
@@ -268,6 +279,7 @@ function updateLeftArrowState() {
     selectedDaySpan.textContent = "";
 }
 
+// We get the dates of Monday and Sunday starting from the Monday we selected.
 function updateWeekAvailability() {
     updateLeftArrowState();
     const start_date = sumDays(date2, 0).split("-").reverse().join("-");
@@ -275,6 +287,7 @@ function updateWeekAvailability() {
     return updateAvailability(start_date, end_date);
 }
 
+// We show the days the coach works and disable the ones that have already passed.
 async function updateAvailability(startDate, endDate) {
     // Switching weeks cancels the previous request if it is still pending.
     availabilityRequest?.abort();
@@ -347,7 +360,7 @@ async function updateAvailability(startDate, endDate) {
     }
 }
 
-// Creating and checking time slots for the selected day
+// If a booking ends exactly when the selected hour starts, we can still use that hour.
 function checkForInvalidTimeSlot(start_time, end_time) {
     return coachBooked.some(booking => {
         const start_at = getDateFromString(booking.start_at);
@@ -356,6 +369,7 @@ function checkForInvalidTimeSlot(start_time, end_time) {
     });
 }
 
+// We go through the coach's working hours for the day the user selected.
 function renderTimeSlots() {
     resetTimeSelection();
     const time_slot = time_container;
@@ -401,7 +415,7 @@ function renderTimeSlots() {
     });
 }
 
-// Submitting the selected booking
+// We send the selected hour and the notes to the server to book the appointment.
 async function bookAppointment() {
     if (!global_start_time || selected_day === undefined || bookButton.disabled) {
         return;
@@ -428,7 +442,7 @@ async function bookAppointment() {
             })
         });
 
-        // The server redirects users to the login page if they are not authenticated.
+        // If the session expired while the user was choosing an hour, we send them back to the login page.
         if (res.redirected) {
             window.location.replace(res.url);
             return;
@@ -437,6 +451,7 @@ async function bookAppointment() {
             window.location.replace("/public/login.html");
             return;
         }
+        // Another user may have booked the same hour, so we load the available hours again.
         if (res.status === 409) {
             setPopup("Orario già prenotato", "Provare a scegliere un altro orario", bookingDiv);
             await updateWeekAvailability();
@@ -508,7 +523,6 @@ time_container.addEventListener("change", event => {
         selected_time_slot = event.target.id;
         global_start_time = document.getElementById(`label-${selected_time_slot}`).textContent;
         bookButton.classList.remove("hidden2");
-        console.log(global_start_time);
         selectedDaySpan.textContent = dayNumMonyear + " ore " + global_start_time;
     }
 });

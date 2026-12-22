@@ -1,167 +1,110 @@
 import { setPopup } from "./utils.js";
 
-let last_coach_id;
-let last_coach_name = '';
-const discipline_list = document.getElementById("discipline-list");
-const region_list = document.getElementById("region-list");
-// this variable represents the discipline that the user has selected, by the fault its value false, a state that represents all possible disciplines.
-let tag_selected = ''; 
-let region_selected = '';
-const notFound = document.querySelector(".not-found");
+const results = document.getElementById("coaches-result");
+const main = document.getElementById("explore-div");
+const search = document.getElementById("filter-search-button-coaches");
+const more = document.getElementById("get-more-coaches");
+const disciplines = document.getElementById("discipline-list");
+const regions = document.getElementById("region-list");
+let filters = { coach_name: "", discipline: "", region: "" };
+let lastId = 0;
 
-function createCoachCard(fullName, disciplines, id, region){
-    const coach_div = document.getElementById("coaches-result");
-    let discipline_container = document.createElement("div");
-    discipline_container.classList.add("discipline-tag-container");
-    let name_last_name = document.createElement("p");
-    name_last_name.classList.add("coach-fullname");
-    let region_p = document.createElement("p");
-    region_p.textContent = region;
-    region_p.id = "coach-region";
-    const param = new URLSearchParams({
-        coach_id: id
-    });
-    let coach_container_a = document.createElement("a");
-    coach_container_a.classList.add("coach-card-anchor");
-    coach_container_a.href = `/public/coach.html?${param}`;
-    let coach_container = document.createElement("div");
-    name_last_name.textContent = fullName;
-    coach_container.classList.add("coach-card");
-    coach_container_a.appendChild(coach_container);
-    coach_div.appendChild(coach_container_a);
-    coach_container.append(name_last_name);
-    coach_container.appendChild(region_p);
-    disciplines.forEach(category => {
-        let categoryDOM = document.createElement("span");
-        categoryDOM.classList.add("discipline-tag");
-        categoryDOM.textContent = category;
-        discipline_container.appendChild(categoryDOM);
-    });
-    coach_container.appendChild(discipline_container);
+// We use the same function for both filters since only the URL and the field we read change.
+async function loadOptions(select, url, field) {
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(response.status);
+        for (const item of await response.json()) {
+            select.add(new Option(item[field], item[field]));
+        }
+    } catch (error) {
+        setPopup("Filtro non disponibile", "Riprova a caricare la pagina.", main);
+    }
 }
 
-window.addEventListener("load", async function(){
-    const data = await fetch("/api/disciplines");
+// We leave the card without a link so the user can't open it while we are waiting for the fetch.
+function placeholder() {
+    const link = document.createElement("a");
+    link.className = "coach-placeholder";
+    link.setAttribute("aria-hidden", "true");
+    link.innerHTML = `
+        <div class="coach-card">
+            <p class="coach-fullname"></p>
+            <p class="coach-region"></p>
+            <div class="discipline-tag-container"></div>
+        </div>`;
+    return link;
+}
 
-    const res = await data.json();
-    
-    res.forEach(ele=> {
-        let discipline = document.createElement("option");
-        discipline.value = ele.category_name;
-        discipline.textContent = ele.category_name;
-        discipline_list.appendChild(discipline);
-    });
-});
-
-window.addEventListener("load", async function(){
-    try {
-        const data = await fetch("/api/regions");
-        if (!data.ok) throw new Error("Impossibile caricare le regioni");
-
-        const res = await data.json();
-        res.forEach(ele => {
-            let region = document.createElement("option");
-            region.value = ele.region;
-            region.textContent = ele.region;
-            region_list.appendChild(region);
-        });
-    } catch (error) {
-        console.log("Error:" + error);
-        setPopup("Regioni non caricate", "Riprova a caricare la pagina", document.getElementById("explore-div"));
+// We fill the same card we added before the fetch and give it the link to the coach's page.
+function fillCard(link, coach) {
+    link.className = "coach-card-anchor";
+    link.removeAttribute("aria-hidden");
+    link.href = "/public/coach.html?" + new URLSearchParams({ coach_id: coach.id });
+    link.querySelector(".coach-fullname").textContent = coach.name + " " + coach.last_name;
+    link.querySelector(".coach-region").textContent = coach.region;
+    const tags = link.querySelector(".discipline-tag-container");
+    for (const category of coach.categories) {
+        const tag = document.createElement("span");
+        tag.className = "discipline-tag";
+        tag.textContent = category;
+        tags.append(tag);
     }
-});
+}
 
-window.addEventListener("load", async function(){
-    const data = await fetch("/api/coach-list");
+// We replace the cards when the user searches and keep the ones already shown when they click on +.
+async function loadCoaches(url, nextFilters, append = false) {
+    search.disabled = more.disabled = true;
+    results.setAttribute("aria-busy", "true");
+    // We save the previous cards in case the request fails or we don't find any coach.
+    const previous = [...results.children];
+    // We prepare six cards since we get at most six coaches with each request.
+    const cards = Array.from({ length: 6 }, placeholder);
+    if (append) results.append(...cards);
+    else results.replaceChildren(...cards);
 
-    const res = await data.json();
-    res.forEach(ele => {
-        console.log(ele);
-        createCoachCard(ele.name + " " + ele.last_name,ele.categories, ele.id, ele.region)
-    });
-    last_coach_id = res[res.length - 1].id;
-});
-
-document.getElementById("get-more-coaches").addEventListener("click", async function(){
-
-    let params = new URLSearchParams({
-        coach_id: last_coach_id,
-        coach_name: last_coach_name,
-        discipline: tag_selected,
-        region: region_selected
-    });
-    
     try {
-        const data = await fetch(`/GET/more-coaches?${params}`, {
-            method: "GET",
-        }) 
-
-        
-        const res = await data.json();
-        if (res.length == 0){
-            let title = "Nessun altro coach è stato trovato";
-            let description = "" ;
-            setPopup(title, description, document.getElementById("explore-div"));
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(response.status);
+        const coaches = await response.json();
+        if (!coaches.length) {
+            results.replaceChildren(...previous);
+            if (!previous.length) results.textContent = "Nessun coach disponibile.";
+            else setPopup(append ? "Nessun altro coach trovato" : "Nessun coach trovato", "Prova altri filtri.", main);
             return;
         }
-        res.forEach(ele => {
-            console.log(ele);
-            createCoachCard(ele.name + " " + ele.last_name,ele.categories, ele.id, ele.region)
+        cards.forEach((card, index) => {
+            if (coaches[index]) fillCard(card, coaches[index]);
+            else card.remove();
         });
-        last_coach_id = res[res.length - 1].id;
+        // We only save the new filters if we actually showed the results of this search.
+        filters = nextFilters;
+        lastId = coaches.at(-1).id;
     } catch (error) {
-        console.log("Error:" + error);
+        results.replaceChildren(...previous);
+        setPopup("Impossibile caricare i coach", "Riprova tra poco.", main);
+    } finally {
+        results.setAttribute("aria-busy", "false");
+        search.disabled = false;
+        more.disabled = !lastId;
     }
+}
+
+search.addEventListener("click", () => {
+    const next = {
+        coach_name: document.getElementById("filter-search-coach-name").value,
+        discipline: disciplines.value,
+        region: regions.value
+    };
+    loadCoaches("/api/filtered-coach?" + new URLSearchParams({ ...next, coach_id: 0 }), next);
 });
 
-document.getElementById("filter-search-button-coaches").addEventListener("click", async function(){
-    const old_tag = tag_selected;
-    const old_region = region_selected;
-    const old_last_coach_id = last_coach_id;
-    const old_last_coach_name = last_coach_name;
-    last_coach_id = 0;
-    last_coach_name = document.getElementById("filter-search-coach-name").value || '';
-    tag_selected = discipline_list.value;
-    region_selected = region_list.value;
-
-    const params = new URLSearchParams({
-        coach_id: 0,
-        coach_name: last_coach_name,
-        discipline: tag_selected,
-        region: region_selected
-    });
-
-    try {
-        const data = await fetch(`/api/filtered-coach?${params}`,{
-            method: 'GET'
-        });
-        if (!data.ok) throw new Error("Impossibile cercare i coach");
-    
-        const res = await data.json();
-        if (res.length == 0){
-            tag_selected = old_tag;
-            region_selected = old_region;
-            last_coach_name = old_last_coach_name;
-            last_coach_id = old_last_coach_id;
-            let titolo = "Nessun coach trovato.";
-            let descrizione = "Provare un altro nome, un'altra disciplina o un'altra regione."
-            setPopup(titolo, descrizione, document.getElementById("explore-div"));
-            return;
-        }
-
-        const coach_div = document.getElementById("coaches-result");
-        coach_div.innerHTML = "";
-        res.forEach(ele => {
-            createCoachCard(ele.name + " " + ele.last_name,ele.categories, ele.id, ele.region)
-        });
-        last_coach_id = res[res.length - 1].id;
-         
-    } catch (error) {
-        tag_selected = old_tag;
-        region_selected = old_region;
-        last_coach_name = old_last_coach_name;
-        last_coach_id = old_last_coach_id;
-        console.log("Error:" + error);
-        setPopup("Ricerca non riuscita", "Riprova tra poco", document.getElementById("explore-div"));
-    }
+// We use the filters of the cards on the page even if the user has already changed the fields.
+more.addEventListener("click", () => {
+    const params = new URLSearchParams({ ...filters, coach_id: lastId });
+    loadCoaches("/GET/more-coaches?" + params, filters, true);
 });
+
+loadCoaches("/api/coach-list", filters);
+loadOptions(disciplines, "/api/disciplines", "category_name");
+loadOptions(regions, "/api/regions", "region");

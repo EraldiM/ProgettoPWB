@@ -1,6 +1,7 @@
 // We start the request while the browser is still parsing the page.
 const authentication = checkAuthentication();
 
+// We ask the server to check the cookie before deciding which links to show.
 async function checkAuthentication() {
     try {
         const response = await fetch("/api/me");
@@ -13,6 +14,7 @@ async function checkAuthentication() {
     }
 }
 
+// We reload the page once the server has cleared the cookie.
 async function logout(){
     try {
         const res = await fetch("/api/logout", {method: "POST"});
@@ -21,19 +23,22 @@ async function logout(){
         const data = await res.json();
         if (data.success) window.location.reload();
     } catch (error) {
-        console.log("Error:", error);
+        console.error("Error:", error);
     }
 }
 
+// We use aria-controls to get the menu associated with the button we passed to the function.
 function initMenu(button){
     const menu = document.getElementById(button.getAttribute("aria-controls"));
     const mobileMenu = button.id === "menu-button";
 
+    // We let the CSS handle the mobile menu so the links stay visible on larger screens.
     function setOpen(open) {
         if (!mobileMenu) menu.hidden = !open;
         button.setAttribute("aria-expanded", String(open));
     }
 
+    // We close the menu if the user clicks or moves the focus outside both the button and the menu.
     function closeOutside(event) {
         if (button.getAttribute("aria-expanded") === "true" && !button.contains(event.target) && !menu.contains(event.target)) {
             setOpen(false);
@@ -54,6 +59,7 @@ function initMenu(button){
     });
 }
 
+// We use the same response to update the links in the navbar and in the footer.
 async function initAccount() {
     initMenu(document.getElementById("menu-button"));
     initMenu(document.getElementById("profile"));
@@ -77,6 +83,7 @@ async function initAccount() {
     document.getElementById("sub-menu-exit").hidden = !authenticated;
 }
 
+// Since we load this script asynchronously the browser may have already finished reading the HTML.
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initAccount, { once: true });
 } else {

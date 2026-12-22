@@ -10,6 +10,7 @@ const usernameRegex = /^[A-Za-z][A-Za-z0-9._-]{3,19}$/;
 const nameRegexp = /^[A-Za-z]{1,50}$/;
 const passRegexp = /^(?=.*\p{Lu})(?=.*\p{Nd})(?=.*[\p{P}\p{S}])\S{6,20}$/u;
 
+// We add a zero to single digit months and days so we can use the date in the input.
 const formatDate = (date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -17,7 +18,7 @@ const formatDate = (date) => {
     return `${year}-${month}-${day}`;
 };
 
-// This function show to the user, in a situation where we get http error 400 (very rare case, or we've sent the message with another client), the field(s) that failed the signin.
+// If the server returns 400 we show each error next to the field the user needs to correct.
 function showServerValidationErrors(errors, serverError) {
     const fields = [
         ["user_name", userNameField, "signin-username-verify"],
@@ -48,6 +49,7 @@ function showServerValidationErrors(errors, serverError) {
     }
 }
 
+// We use today's date to get the earliest and latest birthdates the user can select.
 function updateBirthdateLimits() {
     const today = new Date();
     const yearsAgo = (years) => {
@@ -59,6 +61,7 @@ function updateBirthdateLimits() {
     birthdateForm.max = yearsAgo(10);
 }
 
+// We show the message next to the field and return true if the user filled it in correctly.
 function showValidation(field, feedbackId, error, success = "") {
     const feedback = document.getElementById(feedbackId);
     feedback.textContent = error || success;
@@ -71,6 +74,7 @@ function showValidation(field, feedbackId, error, success = "") {
     return !error;
 }
 
+// We use the same checks while the user is typing and when the form is submitted.
 function validateUsername() {
     const value = userNameField.value;
     const error = !value.trim() ? "Il nome utente è obbligatorio." :
@@ -97,6 +101,7 @@ function validateSex() {
     return showValidation(sexForm, "signin-sex-verify", error);
 }
 
+// We update the limits again in case the user left the page open overnight.
 function validateBirthdate() {
     updateBirthdateLimits();
     const value = birthdateForm.value;
@@ -127,6 +132,7 @@ nameForm.addEventListener("input", validateName);
 lastnameForm.addEventListener("input", validateLastname);
 sexForm.addEventListener("change", validateSex);
 birthdateForm.addEventListener("change", validateBirthdate);
+// If the user changes the password after confirming it we have to compare the two fields again.
 passwdForm.addEventListener("input", () => {
     validatePassword();
     if (confirmPasswdForm.value) validateConfirmPassword();
@@ -138,6 +144,7 @@ let activeInfoButton = null;
 let activeRules = null;
 let rulesPinned = false;
 
+// If there isn't enough space on the right we show the rules below the button.
 function positionRules(){
     if (!activeRules) return;
 
@@ -151,6 +158,7 @@ function positionRules(){
     activeRules.style.top = `${top - form.top}px`;
 }
 
+// We clear the references to the rules and the button so we can open the same one again.
 function hideRules(){
     if (!activeRules) return;
     activeRules.classList.add("hidden");
@@ -160,6 +168,7 @@ function hideRules(){
     rulesPinned = false;
 }
 
+// We close the previous set of rules before showing the ones associated with this button.
 function showRules(button){
     if (activeInfoButton === button) return;
     hideRules();
@@ -214,6 +223,7 @@ signinForm.addEventListener("submit", async function(event){
     ];
     let firstInvalid = null;
 
+    // We check all the fields so we can show every error, but we only move the focus to the first one.
     for (const [field, validate] of checks) {
         if (!validate() && !firstInvalid) firstInvalid = field;
     }
@@ -270,7 +280,7 @@ signinForm.addEventListener("submit", async function(event){
 
            
     } catch (error) {
-        console.log("Errore:",error);
+        console.error("Errore:",error);
         serverError.textContent = error;
     }
 

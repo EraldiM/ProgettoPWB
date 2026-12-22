@@ -1,3 +1,4 @@
+// We check if both fields are filled and redirect the user to the profile page only if the login succeeds.
 document.getElementById("login-button").addEventListener("click", async function(event){
     event.preventDefault();
     const user_name = document.getElementById("username-form").value;
@@ -29,6 +30,6 @@ document.getElementById("login-button").addEventListener("click", async function
         }
     } catch (error) {
         document.getElementById("login-text-error").textContent = "Non e possibile accedere alla piattaforma attualmente";
-        console.log(error);
+        console.error(error);
     }
 })

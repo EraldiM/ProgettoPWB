@@ -318,8 +318,8 @@ margin: 0;
     width: 55%;
     display: flex;
     justify-content: center;
-    flex-direction: column;
     align-items: center;
+    flex-direction: column;
 }
 
 #home-card-col2{
@@ -524,10 +524,62 @@ margin: 0;
 }
 
 #map{
+    position: relative;
+    aspect-ratio: 1;
+    align-self: flex-start;
     width: 60%;
     border-radius: 20px;
     outline: 2px solid #000;
     overflow: hidden;
+}
+
+#map svg{
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    user-select: none;
+}
+
+#map path{
+    fill: #90a955;
+    stroke: white;
+    stroke-width: 1.5;
+    cursor: pointer;
+    transition: fill 0.1s;
+}
+
+#map path:is(:hover, :focus-visible, [aria-pressed="true"]){
+    fill: #4f772d;
+}
+
+#map text{
+    pointer-events: none;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    font-family: Arial, sans-serif;
+    fill: white;
+    stroke: #28431b;
+    stroke-width: 2.5;
+    paint-order: stroke;
+}
+
+.map-controls{
+    position: absolute;
+    top: 0.6em;
+    left: 0.6em;
+    display: grid;
+    gap: 4px;
+}
+
+.map-controls button{
+    background: white;
+    color: #28431b;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font-size: 1.25rem;
+    width: 2em;
+    height: 2em;
+    cursor: pointer;
 }
 
 #map-div-flex{
@@ -901,12 +953,43 @@ margin: 0;
     transform: translateY(-50%) rotate(90deg);
 }
 
+/* Riserva la prima schermata prima che il modulo crei le sei schede. */
+#coaches-result[aria-busy="true"]:empty{
+    min-height: 100vh;
+}
+
 #coaches-result{
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 3em;
     margin-top: 2em;
+}
+
+.coach-placeholder{
+    pointer-events: none;
+    border-radius: 20px;
+    background: #f2f2f2;
+}
+
+.coach-placeholder .coach-card > *{
+    background: #d3d3d3;
+    border-radius: 8px;
+}
+
+.coach-placeholder .coach-fullname{
+    width: 55%;
+    height: 1lh;
+}
+
+.coach-placeholder .coach-region{
+    width: 30%;
+    height: 1lh;
+}
+
+.coach-placeholder .discipline-tag-container{
+    width: 70%;
+    height: calc(1lh + 0.4em);
 }
 
 .coach-card-anchor:hover {
@@ -956,7 +1039,7 @@ margin: 0;
     transition: transform 0.3s ease;
 }
 
-#coach-region{
+#coach-region, .coach-region{
     color: #444;
     font-family: "Playfair", sans-serif;
     font-weight: 300;
@@ -2018,6 +2101,9 @@ margin: 0;
 .card-col1{
     text-align: center;
     overflow-wrap: anywhere;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .card-col1 h2{
@@ -2349,6 +2435,12 @@ margin: 0;
     .coach-card{
         width: auto;
         padding: 1.5em 0.5em;
+    }
+
+    .discipline-tag-container{
+        gap: 0.5em;
+        min-height: calc(2lh + 1.3em);
+        align-content: flex-start;
     }
 
     .coach-fullname{

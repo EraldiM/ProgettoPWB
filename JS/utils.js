@@ -1,6 +1,8 @@
 
+// We use this promise when we want to wait a few milliseconds without blocking the page.
 export const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
+// We give the spinner a label so a screen reader can tell the user what we are loading.
 export function createSpinner(label = "Caricamento"){
     const wrapper = document.createElement("span");
     wrapper.classList.add("spinner");
@@ -13,10 +15,11 @@ export function createSpinner(label = "Caricamento"){
     return wrapper;
 }
 
+// We let the pop-up stay on the page for three seconds before sliding it back up.
 export function createPopup(){
     let popupDiv = document.createElement("div");
     popupDiv.classList.add("pop-up");
-    // We make sure that the browser first render the pop-up and then we give to then div the other class.
+    // We wait for the browser to draw the pop-up in its initial position before adding the second class.
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
             popupDiv.classList.add("pop-up-transform"); 
@@ -37,6 +40,7 @@ export function removePopup(popUp){
     popUp.remove();
 }
 
+// We only show one pop-up at a time even if two requests finish together.
 export function setPopup(titleText, paragraphText, containerToAppend){
     if(document.querySelector(".pop-up")){return;}
     let popUp = createPopup();

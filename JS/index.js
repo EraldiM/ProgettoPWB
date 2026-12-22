@@ -14,7 +14,6 @@ function addCoachCardToMapDiv(name, disciplines, id, parentDiv){
     coach_card_div.classList.add("home-region-coach-card");
     let anchor = document.createElement("a");
     let param = new URLSearchParams({coach_id: id})
-    console.log(id);
     anchor.href = `/public/coach.html?${param}`;
     let span_a = document.createElement("span");
     anchor.appendChild(span_a);
@@ -41,7 +40,6 @@ document.querySelectorAll(".div-image-container").forEach((container) =>{
         ele.addEventListener("click", () =>{
             
             idx = (idx + 1) % imgs.length;
-            console.log(idx * 100);
             imgs.forEach((img) =>{
             img.style.transform = `translateX(-${idx * 100}%)`;
             });
@@ -56,7 +54,6 @@ document.querySelectorAll(".div-image-container").forEach((container) =>{
         ele.addEventListener("click", () =>{
 
             idx = (idx - 1 + imgs.length) % imgs.length;
-            console.log(idx * 100);
             imgs.forEach((img) =>{
             img.style.transform = `translateX(-${idx * 100}%)`;
             });
@@ -105,7 +102,7 @@ async function loadMoreMapCoaches(){
     } catch (error) {
         if (request.signal.aborted) return;
         hasMoreMapCoaches = false;
-        console.log("Error:", error);
+        console.error("Error:", error);
         const errorMessage = document.createElement("p");
         errorMessage.textContent = "Impossibile caricare i coach. Seleziona di nuovo la regione per riprovare.";
         mapCoachSentinel.appendChild(errorMessage);
@@ -125,11 +122,7 @@ const mapCoachObserver = new IntersectionObserver((entries) =>{
     rootMargin: "0px 0px 0px 0px"
 });
 
-// This function handles clicks on states and is provided by countrymap.formatted.js.
-simplemaps_countrymap.hooks.preclick_state = async function (id, event) {
-    const region = simplemaps_countrymap_mapdata.state_specific[id]?.name;
-    if (!region) return;
-
+async function selectRegion(region) {
     mapCoachRequest?.abort();
     mapCoachObserver.disconnect();
     selectedMapRegion = region;
@@ -141,4 +134,18 @@ simplemaps_countrymap.hooks.preclick_state = async function (id, event) {
     mapCoachRes.scrollTop = 0;
 
     await loadMoreMapCoaches();
-};
+}
+
+const map = document.getElementById("map");
+const mapObserver = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return;
+    mapObserver.disconnect();
+    try {
+        const { renderMap } = await import("./countrymap.formatted.js");
+        renderMap(map, selectRegion);
+    } catch (error) {
+        console.error(error);
+        map.textContent = "Mappa non disponibile. Cerca i coach nella pagina Esplora.";
+    }
+}, { rootMargin: "600px" });
+mapObserver.observe(map);

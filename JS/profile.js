@@ -1,3 +1,4 @@
+// We fill the profile with the information of the user who is logged in.
 window.addEventListener("load", async function(event){
     try {
         const res = await fetch("/api/profile", {
@@ -14,10 +15,11 @@ window.addEventListener("load", async function(event){
         document.getElementById("profile-sex-field").textContent = user.sex ? "Maschio" : "Femmina";
         document.getElementById("profile-subscription-field").textContent = user.creation_date.slice(0,10);
     } catch (error) {
-        console.log(error);
+        console.error(error);
     }
 });
 
+// We put the current username in the input so the user can edit it directly.
 document.getElementById("change-name").addEventListener("click", function(){
     let u_name_span= document.getElementById("profile-username-field");
     let u_name = u_name_span.textContent;
@@ -33,6 +35,7 @@ document.getElementById("change-name").addEventListener("click", function(){
     document.getElementById("submit-change-name-button").hidden = false;
 });
 
+// We remove the previous message so we don't show the same error more than once.
 function changeErrorSpan(message, errorSpan, parentElment){
 
     errorSpan.textContent = message;
@@ -46,6 +49,7 @@ function changeErrorSpan(message, errorSpan, parentElment){
     return errorSpan;
 }
 
+// We check the new username here and let the server tell us if somebody is already using it.
 document.getElementById("submit-change-name-button").addEventListener("click", async function(){
     let new_uname = document.getElementById("change-name-input").value;
     let profile_user_name = document.getElementById("profile-user-name");
@@ -75,8 +79,6 @@ document.getElementById("submit-change-name-button").addEventListener("click", a
 
         const data = await res.json();
 
-        console.log(data.error);
-        console.log(data);
         if (data.error){
             changeErrorSpan(data.error, errorSpan, profile_user_name);
             return;
@@ -85,7 +87,7 @@ document.getElementById("submit-change-name-button").addEventListener("click", a
         return window.location.reload();
 
     } catch (error) {
-        console.log("Errore:", error);
+        console.error("Errore:", error);
     }
 
 });

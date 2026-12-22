@@ -25,12 +25,14 @@ const pool = mysql.createPool({
     queueLimit: 0,
 });
 
+// We create the QR code when the browser asks for it, so we don't have to save a file for each coach.
 app.get("/public/qrcodes/coach-:id.svg", async (req, res) => {
     const { id } = req.params;
     if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
         return res.sendStatus(400);
     }
 
+    // If we scan the code from another device, PUBLIC_URL lets us use an address that the device can reach.
     const baseUrl = process.env.PUBLIC_URL || `${req.protocol}://${req.get("host")}`;
     const url = new URL("/public/coach.html", baseUrl);
     url.searchParams.set("coach_id", id);
@@ -51,10 +53,8 @@ function setSessionCookie(req, res, token, maxAge){
     });
 }
 
-// adding the authentication
-// This function provides an authentication method checking the token (if present) provided by the client 
-// and if the Token if invalid we redirect him on the login page.
-// The redirect can only be performed on action like, trying to visit profile page while not authenticated.
+// If the user tries to visit a private page we redirect them to the login page.
+// If we get a request from a fetch instead, we return 401 so the client can handle it.
 function unauthenticateToken(req, res){
     if (req.path.startsWith("/api/")){
         return res.status(401).json({error: "Sessione scaduta"});
@@ -62,6 +62,7 @@ function unauthenticateToken(req, res){
     return res.redirect(302, "/public/login.html");
 }
 
+// We check the token and save the user's information in req.user before calling the next function.
 function authenticateToken(req, res, next){
     const token = req.cookies.token;
     if (!token){ // if the user is not authenticated we redirect him on the login page
@@ -94,8 +95,7 @@ function authenticateToken(req, res, next){
 // }
 
 
-// This function checks user's token to see if he is logged, if the token is valid
-// while perfroming certain action like tring to visit login or sing in page we redirect him on his profile page.
+// If the user is already logged in and tries to log in or sign up again, we redirect them to their profile.
 function redirectIfAuthenticated(req, res, next){
     const token = req.cookies.token;
 
@@ -127,6 +127,7 @@ app.use('/private', authenticateToken, express.static(__dirname + "/private"));
 //
 // ************************************
 
+// The navbar only needs to know if the user is logged in, so we don't send back the user's information.
 app.get("/api/me", (req, res)=>{
     const token = req.cookies.token;
 
@@ -136,13 +137,13 @@ app.get("/api/me", (req, res)=>{
 
     try {
         const user = jwt.verify(token, JWT_SECRET);
-        // console.log(user);
         return res.json({authenticated: true});
     } catch (error) {
         return res.json({authenticated: false});
     }
 });
 
+// We clear the same cookie we set when the user logged in.
 app.post("/api/logout", (req, res) =>{
     res.clearCookie("token");
     res.json({
@@ -190,7 +191,6 @@ app.get("/api/region-coaches", async (req, res) =>{
     try {
         const row = await pool.promise().execute(query, [region, coach_id]);
         let coaches = row[0];
-        // console.log(coaches);
 
         res.status(200).json(coaches);
     } catch (error) {
@@ -204,6 +204,7 @@ app.get("/api/region-coaches", async (req, res) =>{
 //
 // ************************************
 
+// We check the username and password before creating the session cookie.
 app.post("/api/login", async (req, res) =>{
     const {username, password} = req.body;
     const query = "SELECT id, user_name FROM utenti3 WHERE user_name = ? AND password = ?";
@@ -225,13 +226,13 @@ app.post("/api/login", async (req, res) =>{
             userName: user.user_name
         };
 
-        // We transform the payload into a token cripted
+        // We sign the payload so we can check later if somebody changed it.
         const token = jwt.sign(payload, JWT_SECRET, {
             algorithm: "HS256",
             expiresIn: "1000h"
         });
 
-        // The token has a expiration time of 1000 hours
+        // We pass the duration of the cookie in milliseconds so it expires with the token.
         setSessionCookie(req, res, token, 3600000000);
 
         res.json({
@@ -240,7 +241,7 @@ app.post("/api/login", async (req, res) =>{
         });
 
     } catch (error) {
-        console.log("Errore: "+ error); 
+        console.error("Errore: "+ error);
         res.json({error: "Login fallito"});
     }
 });
@@ -251,6 +252,7 @@ app.post("/api/login", async (req, res) =>{
 //
 // ************************************
 
+// We get the id from the token to load the profile of the user who made the request.
 app.get("/api/profile", async (req, res)=>{
     const token = req.cookies.token;
 
@@ -273,16 +275,17 @@ app.get("/api/profile", async (req, res)=>{
             res.json(user);
 
         } catch (error2) {
-            console.log(error2);
+            console.error(error2);
             return res.status(401).json({error: "Errore nel database, utente non trovato"});
         }
     } catch (error) {
-        console.log(error);
+        console.error(error);
         return res.status(401).json({error: "Token non valido o scaduto"});
     }
 
 });
 
+// We only change the username of the user whose token we just checked.
 app.patch("/api/change-username",authenticateToken, async (req, res)=>{
     const username = req.body.user_name;
     const id = req.user.userID;
@@ -297,7 +300,6 @@ app.patch("/api/change-username",authenticateToken, async (req, res)=>{
         });
 
     } catch (error) {
-        // console.log("Error: ", error);
         if (error.code === "ER_DUP_ENTRY"){
             return res.status(409).json({
                 error : "Username già in utilizzo"
@@ -318,16 +320,18 @@ const nameRegex = /^[A-Za-z]{1,50}$/;
 const passwordRegex =
     /^(?=.*\p{Lu})(?=.*\p{Nd})(?=.*[\p{P}\p{S}])\S{6,20}$/u;
 
+// We also consider the field empty if the user only typed spaces.
 function isFilled(value) {
     return typeof value === "string" && value.trim() !== "";
 }
 
+// This function checks if the date exists, even when the format is correct.
 function isRealDate(value) {
-    // We create 3 separete checks for year, month and day. If the values are invalid we return.
+    // We first separate the year, month and day.
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
     if (!match) return false;
 
-    // We then Normalize the values to metch them with a valid date.
+    // We then compare them with the date JS creates, since February 31 would give us a date in March.
     const year = Number(match[1]);
     const month = Number(match[2]);
     const day = Number(match[3]);
@@ -340,6 +344,7 @@ function isRealDate(value) {
         date.getUTCDate() === day;
 }
 
+// If today is February 29 and the year we go back to isn't a leap year, we use February 28.
 function dateYearsAgo(today, years) {
     const year = today.getFullYear() - years;
     const month = today.getMonth();
@@ -349,6 +354,7 @@ function dateYearsAgo(today, years) {
     return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+// We collect all the errors so the user can correct more than one field at a time.
 function validateSignup(body) {
     const errors = {};
     const data = body && typeof body === "object" && !Array.isArray(body) ? body : {};
@@ -377,7 +383,7 @@ function validateSignup(body) {
         errors.sex = "Seleziona il sesso.";
     }
 
-    // We check if birthdate is given, we then check is a possible date is given, we then check if the date given if accepted (the person bust be older than 10 and younger than 100 years).
+    // We check if the date exists before comparing it with the two age limits.
     if (!isFilled(birth_date)) {
         errors.birth_date = "La data di nascita è obbligatoria.";
     } else if (!isRealDate(birth_date)) {
@@ -410,7 +416,7 @@ function validateSignup(body) {
 app.post("/api/signin", async (req, res)=>{
     const errors = validateSignup(req.body);
 
-    // Handling fields checks for the server.
+    // We repeat the checks here since a client can send the request without using our form.
 
     if (Object.keys(errors).length > 0) {
         return res.status(400).json({
@@ -430,7 +436,7 @@ app.post("/api/signin", async (req, res)=>{
 
     }catch(error){
 
-        console.log("INSERT utenti3 fallito:", {
+        console.error("INSERT utenti3 fallito:", {
             code: error.code,
             errno: error.errno,
             sqlState: error.sqlState
@@ -479,6 +485,7 @@ app.post("/api/signin", async (req, res)=>{
 //
 // ***************************************
 
+// We use these categories to fill the discipline filter on the explore page.
 app.get("/api/disciplines", async (req, res) =>{
     const query = "SELECT * FROM categories";
     try {
@@ -487,11 +494,12 @@ app.get("/api/disciplines", async (req, res) =>{
 
         res.json(coaches);
     } catch (error) {
-        console.log(error);
+        console.error(error);
         return res.status(401).json({error: "Errore nel database"});
     }
 });
 
+// We get the regions the user can select when looking for a coach.
 app.get("/api/regions", async (req, res) =>{
     const query = `SELECT DISTINCT region
         FROM coaches
@@ -501,11 +509,12 @@ app.get("/api/regions", async (req, res) =>{
         const [regions] = await pool.promise().execute(query);
         res.json(regions);
     } catch (error) {
-        console.log(error);
+        console.error(error);
         return res.status(500).json({error: "Impossibile caricare le regioni"});
     }
 });
 
+// We group the disciplines of each coach so we can show them all in the same card.
 app.get("/api/coach-list", async (req, res) =>{
     const query = `SELECT
     coaches.id,
@@ -533,11 +542,12 @@ app.get("/api/coach-list", async (req, res) =>{
 
         res.json(coaches);
     } catch (error) {
-        console.log(error);
+        console.error(error);
         return res.status(401).json({error: "Errore nel database"});
     }
 });
 
+// When the user clicks on + we keep the filters and start after the last coach we sent.
 app.get("/GET/more-coaches", async (req, res) => {
     const query =` SELECT 
     coaches.id,
@@ -586,7 +596,7 @@ app.get("/GET/more-coaches", async (req, res) => {
         res.json(coaches);
 
     } catch (error) {
-        console.log("errore del DB: " + error);
+        console.error("errore del DB: " + error);
         res.status(500).json({error: "Impossibile caricare altri coach"});
     }
 });
@@ -596,7 +606,7 @@ app.get("/api/filtered-coach", async (req, res) => {
     let discipline_name = req.query.discipline;
     let coach_name = req.query.coach_name;
     let region = req.query.region || '';
-    // the following line rapresents the two possibile queries we can perform. The user can select a name or not fot the coach. We have a ternary operator that checks if coach_name has been specified.
+    // We use EXISTS to check the selected discipline so we can still show the other disciplines of the same coach.
     const query =` SELECT 
     coaches.id,
     coaches.name,
@@ -638,7 +648,7 @@ app.get("/api/filtered-coach", async (req, res) => {
 
         res.json(coaches);
     } catch (error) {
-        console.log("errore del DB: " + error);
+        console.error("errore del DB: " + error);
         res.status(500).json({error: "Impossibile cercare i coach"});
     }
 });
@@ -649,6 +659,7 @@ app.get("/api/filtered-coach", async (req, res) => {
 //
 // ***************************************
 
+// We get the information we need to fill the card of the selected coach.
 app.get("/api/coach-info", async (req, res) =>{
     const coach_id = req.query.coach_id;
     const query = `SELECT
@@ -681,10 +692,11 @@ app.get("/api/coach-info", async (req, res) =>{
         res.json(coach);
 
     } catch (error) {
-        console.log("Errore zio can: " + error);
+        console.error("Errore del database: " + error);
     }
 });
 
+// We calculate the average using all the reviews, even if we only show the ten with the highest ratings.
 app.get("/api/coach-reviews", async (req, res) =>{
     const coach_id = req.query.coach_id;
     if (!coach_id || !/^[1-9]\d*$/.test(coach_id)) {
@@ -724,6 +736,7 @@ app.get("/api/coach-reviews", async (req, res) =>{
 });
 
 
+// We get the coach's weekly schedule and the bookings that take up part of the selected week.
 app.get("/api/coach-dates", async (req, res)=>{
     const {coach_id, startDate, endDate} = req.query;
 
@@ -743,10 +756,11 @@ app.get("/api/coach-dates", async (req, res)=>{
         });
          
     } catch (error) {
-        console.log("Errore: ", error);
+        console.error("Errore: ", error);
     }
 });
 
+// We return null if JS changes any part of the date or time we received.
 function parseDateTime(time){
     if (typeof time !== "string") return null;
 
@@ -767,6 +781,7 @@ function parseDateTime(time){
     return date;
     }
 
+// This function returns true if the ids are invalid or the booking doesn't last exactly one hour on the same day.
 function checkForInvalidParameters(coach_id, user_id, start_time, end_time){
     const validId = id =>{
         return typeof id === "number" ?
@@ -779,7 +794,7 @@ function checkForInvalidParameters(coach_id, user_id, start_time, end_time){
     if(!validId(coach_id) || !validId(user_id)){return true}
 
 
-    // We only accept dates in the format YYYY:MM:DD HH:mm:ss
+    // We only accept dates in the format YYYY-MM-DD HH:mm:ss.
     let startDate = parseDateTime(start_time);
     let endDate = parseDateTime(end_time);
 
@@ -795,6 +810,7 @@ function checkForInvalidParameters(coach_id, user_id, start_time, end_time){
    
 }
 
+// We use the user id from the token and the coach id from the form to create the booking.
 app.post("/api/booking", authenticateToken, async (req, res) =>{
     const {coach_id, start_time, end_time, notes} = req.body;
     const user_id = req.user.userID;
@@ -807,6 +823,7 @@ app.post("/api/booking", authenticateToken, async (req, res) =>{
     const bookingNotes = notes?.trim() || null;
 
     const query = `INSERT INTO bookings (coach_id, user_id, start_at, end_at, notes) VALUES (?, ?, ?, ?, ?);`
+    // We check for an overlap again since another user may have booked the same hour while the form was open.
     const query2 = `SELECT id FROM bookings WHERE coach_id = ? AND status IN ('pending', 'confirmed') AND start_at < ? AND end_at > ? LIMIT 1;`
 
     try {
@@ -825,7 +842,7 @@ app.post("/api/booking", authenticateToken, async (req, res) =>{
         });
 
     } catch (error) {
-        console.log(error);
+        console.error(error);
         res.status(500).json({error: error.message});
     }
 });
@@ -837,6 +854,7 @@ app.post("/api/booking", authenticateToken, async (req, res) =>{
 //
 // *******************************************
 
+// We get the first five reservations of each list so the user can scroll through them separately.
 app.get("/api/get-past-and-future-reservation", authenticateToken, async (req, res) => {
     const user_id = req.user.userID;
     if (!user_id) { res.status(401).json({error: "Utente non autorizzato"}); }
@@ -889,11 +907,12 @@ app.get("/api/get-past-and-future-reservation", authenticateToken, async (req, r
         });
         
     } catch (error) {
-        console.log("Error: ", error);
+        console.error("Error: ", error);
         return res.status(400).json({error: error});
     }
 });
 
+// Two reservations can start at the same time, so we also use the last id to know where to continue.
 app.get("/api/get-more-future-reservation", authenticateToken, async (req, res) =>{
     const reservationId = req.query.reservationId;
     const reservationDate = req.query.reservationDate;
@@ -930,11 +949,12 @@ app.get("/api/get-more-future-reservation", authenticateToken, async (req, res) 
         res.status(200).json(reservations);
         
     } catch (error) {
-        console.log("Error:", error);
+        console.error("Error:", error);
         return res.status(400).json({errore: error});
     }
 });
 
+// We go backwards through the past reservations, so we also reverse the order of the ids for the same date.
 app.get("/api/get-more-past-reservation", authenticateToken, async (req, res) =>{
     const reservationId = req.query.reservationId;
     const reservationDate = req.query.reservationDate;
@@ -973,11 +993,12 @@ app.get("/api/get-more-past-reservation", authenticateToken, async (req, res) =>
         res.status(200).json(reservations);
         
     } catch (error) {
-        console.log("Error:", error);
+        console.error("Error:", error);
         return res.status(500).json({error: "Impossibile caricare altre prenotazioni"});
     }
 });
 
+// We insert the review only if the booking belongs to the user and the appointment is completed.
 app.post("/api/post-review", authenticateToken, async (req, res)=>{
     const {id, rating, review} = req.body;
     const userId = req.user.userID;
@@ -1004,11 +1025,12 @@ app.post("/api/post-review", authenticateToken, async (req, res)=>{
         return res.status(200).json({success: true});
         
     } catch (error) {
-        console.log(error);
+        console.error(error);
         return res.status(409).json({error: "Aggiornare la pagina"});
     }
 });
 
+// We check the status and the starting time again in case they changed while the confirmation dialog was open.
 app.patch("/api/cancel-reservation",authenticateToken, async (req, res)=>{
     const id = req.query.id;
     const userId = req.user.userID;
@@ -1040,5 +1062,5 @@ app.use((req, res) => { res.status(404).sendFile(__dirname + '/public/404.html')
 
 
 app.listen(port, () => {
-    console.log(`Server in ascolto su http://localhost:${port}/public/index.html`);
+    console.info(`Server in ascolto su http://localhost:${port}/public/index.html`);
 });
