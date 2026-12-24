@@ -15,8 +15,10 @@ export function renderMap(container, selectRegion) {
     let left = 0;
     let top = 0;
 
+    const limitSize = width => Math.max(100, Math.min(1000, width));
+
     function zoom(width, x = left + size / 2, y = top + size / 2) {
-        size = Math.max(100, Math.min(1000, width));
+        size = limitSize(width);
         const clamp = value => Math.max(0, Math.min(1000 - size, value));
         left = clamp(x - size / 2);
         top = clamp(y - size / 2);
@@ -72,22 +74,75 @@ export function renderMap(container, selectRegion) {
     rome.append(title);
     svg.append(rome);
 
-    // Lo spostamento è attivo solo quando la mappa è ingrandita.
+    // We keep the same point of the map under the cursor or between the two fingers.
+    function zoomAt(width, fromX, fromY, toX = fromX, toY = fromY) {
+        const rect = svg.getBoundingClientRect();
+        const next = limitSize(width);
+        const x = left + (fromX - rect.left) * size / rect.width;
+        const y = top + (fromY - rect.top) * size / rect.height;
+        zoom(next, x + next * (0.5 - (toX - rect.left) / rect.width),
+                   y + next * (0.5 - (toY - rect.top) / rect.height));
+    }
+
+    svg.addEventListener("wheel", event => {
+        if (!event.deltaY || event.ctrlKey || event.metaKey) return;
+        if (size === 1000 && event.deltaY > 0) return;
+        event.preventDefault();
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? svg.clientHeight : 1;
+        const delta = Math.max(-200, Math.min(200, event.deltaY * unit));
+        zoomAt(size * Math.exp(delta * 0.002), event.clientX, event.clientY);
+    }, { passive: false });
+
+    // With one finger we can still scroll the page when the whole map is visible.
+    svg.addEventListener("touchstart", event => {
+        if (event.touches.length > 1 && event.cancelable) event.preventDefault();
+    }, { passive: false });
+
+    const pointers = new Map();
     let drag;
+    function midpoint() {
+        const [a, b] = pointers.values();
+        return {
+            x: (a.clientX + b.clientX) / 2,
+            y: (a.clientY + b.clientY) / 2,
+            distance: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
+        };
+    }
+
     svg.addEventListener("pointerdown", event => {
-        if (size === 1000) return;
-        drag = { x: event.clientX, y: event.clientY, left, top };
+        if (event.button !== 0 || pointers.size >= 2) return;
+        pointers.set(event.pointerId, event);
+        drag = null;
+        // We capture both fingers so lifting one over a region doesn't select it.
+        if (pointers.size === 2) {
+            for (const id of pointers.keys()) svg.setPointerCapture(id);
+        }
     });
+
     svg.addEventListener("pointermove", event => {
-        if (!drag) return;
-        const dx = event.clientX - drag.x;
-        const dy = event.clientY - drag.y;
-        if (Math.hypot(dx, dy) < 5) return;
-        svg.setPointerCapture(event.pointerId);
+        if (!pointers.has(event.pointerId)) return;
+        if (pointers.size === 2) {
+            const before = midpoint();
+            pointers.set(event.pointerId, event);
+            const after = midpoint();
+            zoomAt(size * before.distance / after.distance, before.x, before.y, after.x, after.y);
+            return;
+        }
+        const start = pointers.get(event.pointerId);
+        const dx = event.clientX - start.clientX;
+        const dy = event.clientY - start.clientY;
+        if (size === 1000 || (!drag && Math.hypot(dx, dy) < 5)) return;
+        if (!drag) {
+            svg.setPointerCapture(event.pointerId);
+            drag = { left, top };
+        }
         const scale = size / svg.clientWidth;
         zoom(size, drag.left + size / 2 - dx * scale, drag.top + size / 2 - dy * scale);
     });
+
     for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
-        svg.addEventListener(type, () => { drag = null; });
+        svg.addEventListener(type, event => {
+            if (pointers.delete(event.pointerId)) drag = null;
+        });
     }
 }

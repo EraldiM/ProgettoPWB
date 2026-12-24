@@ -61,24 +61,32 @@ async function renderFutureReservation(reservation){
 
     let coachNameSpan = document.createElement("span");
     coachNameSpan.textContent = fullname;
+    coachNameSpan.classList.add("reservation-coach-name");
 
     let reservationDate = document.createElement("span");
     reservationDate.textContent = giorno;
 
-    let reservationStatusP = document.createElement("p"); 
+    let reservationStatusP = document.createElement("div"); 
     reservationStatusP.classList.add("reservation-status");
 
     let reservationStatus = document.createElement("span");
     reservationStatus.textContent = reservation.status;
 
-    let cancelReservationBtn = document.createElement("button")
-    cancelReservationBtn.type = "button";
-    cancelReservationBtn.classList.add("cancel-reservation-button");
+    let reservationBtnDiv = document.createElement("div");
+
+
+    let infoReservetionBtn = document.createElement("button");
+    infoReservetionBtn.type = "button";
+    infoReservetionBtn.classList.add("reservation-notes-button");
 
 
     reservationStatusP.appendChild(reservationStatus);
-    appendNotesButton(reservationStatusP, reservation.notes);
+    appendNotesButton(reservationBtnDiv, reservation.notes);
     if (reservation.status != 'cancelled'){
+
+        let cancelReservationBtn = document.createElement("button");
+        cancelReservationBtn.type = "button";
+        cancelReservationBtn.classList.add("cancel-reservation-button");
 
         let trashIcon = document.createElement("i");
         trashIcon.classList.add("far", "fa-trash-alt")
@@ -91,8 +99,10 @@ async function renderFutureReservation(reservation){
             selectedReservationStatus = reservationStatus;
             cancellationDialog.showModal()
         });
-        reservationStatusP.appendChild(cancelReservationBtn);
+        reservationBtnDiv.appendChild(cancelReservationBtn);
     }
+    
+    reservationStatusP.appendChild(reservationBtnDiv);
 
     frd.appendChild(reservationDate);
     frd.appendChild(coachNameSpan);
@@ -114,17 +124,21 @@ function renderPastReservation(reservation){
     let reservationDate = document.createElement("span");
     reservationDate.textContent = giorno;
 
-    let reservationStatus = document.createElement("p");
+    let reservationStatus = document.createElement("div");
     reservationStatus.classList.add("reservation-status");
     reservationStatus.textContent = reservation.status;
-    appendNotesButton(reservationStatus, reservation.notes);
+
+    let reservationBtnDiv = document.createElement("div");
+
+    appendNotesButton(reservationBtnDiv, reservation.notes);
 
     if (reservation.status === "completed" && reservation.reviewed_booking_id === null){
         let reviewBtn = document.createElement("button");
         reviewBtn.type = "button";
         reviewBtn.classList.add("button-3", "review-button");
         reviewBtn.textContent = "Recensisci";
-        reservationStatus.appendChild(reviewBtn);
+        reservationBtnDiv.appendChild(reviewBtn);
+        reservationStatus.appendChild(reservationBtnDiv);
         reviewBtn.addEventListener("click", () =>{
             selectedBookingId = reservation.id;
             selectedReviewBtn = reviewBtn;

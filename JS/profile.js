@@ -8,6 +8,7 @@ window.addEventListener("load", async function(event){
 
         const data = await res.json();
         let user = data[0];
+        document.getElementById("profile-greeting").textContent = user.sex ? "Benvenuto!" : "Benvenuta!";
         document.getElementById("profile-username-field").textContent = user.user_name;
         document.getElementById("profile-name-field").textContent = user.name;
         document.getElementById("profile-lastname-field").textContent = user.last_name;

@@ -6,6 +6,16 @@ const birthdateForm = document.getElementById("birthdate-form");
 const passwdForm = document.getElementById("password-form");
 const confirmPasswdForm = document.getElementById("confirm-password-form");
 
+document.querySelectorAll(".password-toggle").forEach(button => {
+    const input = document.getElementById(button.getAttribute("aria-controls"));
+    button.addEventListener("click", () => {
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        button.setAttribute("aria-label", show ? "Nascondi password" : "Mostra password");
+        button.firstElementChild.className = show ? "fas fa-eye-slash" : "fas fa-eye";
+    });
+});
+
 const usernameRegex = /^[A-Za-z][A-Za-z0-9._-]{3,19}$/;
 const nameRegexp = /^[A-Za-z]{1,50}$/;
 const passRegexp = /^(?=.*\p{Lu})(?=.*\p{Nd})(?=.*[\p{P}\p{S}])\S{6,20}$/u;
@@ -277,8 +287,6 @@ signinForm.addEventListener("submit", async function(event){
             return;
         }
 
-
-           
     } catch (error) {
         console.error("Errore:",error);
         serverError.textContent = error;
